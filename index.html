@@ -141,6 +141,40 @@ h1 .hl{color:var(--pink);text-decoration:underline wavy var(--sun) 4px;text-unde
 .player iframe{width:100%;height:172px;border:0;border-radius:16px;overflow:hidden;background:#f4f0fa}
 .apple-link{display:inline-block;font-size:13px;font-weight:900;color:var(--violet);margin:4px 0 18px}
 .save.saved{background:#ffe4ee;border-color:var(--pink);color:#d92d68}
+ .multi-btn{border:0;border-radius:999px;padding:15px 8px;color:#fff;font-size:16px;font-weight:900;
+  background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 10px 22px rgba(73,45,130,.25);
+  text-shadow:0 1px 3px rgba(0,0,0,.28)}
+.multi-btn:disabled{opacity:.65;cursor:wait}
+.multi-wrap{position:relative;max-width:880px;margin:0 auto}
+#multiConfetti i{top:170px}
+.confetti.play i{animation:burst 1s ease-out forwards}
+.skip-row{text-align:center;margin:0 0 16px;min-height:44px}
+.skip-row button{padding:10px 22px}
+.multi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.multi-card{border:0;background:none;padding:0;text-align:left;color:var(--ink);perspective:900px;min-width:0}
+.multi-card:disabled{cursor:default}
+.multi-inner{position:relative;height:100%;transform-style:preserve-3d;transform:rotateY(180deg);
+  transition:transform .55s cubic-bezier(.2,.8,.3,1.15)}
+.multi-card.revealed .multi-inner{transform:rotateY(0)}
+.multi-front,.multi-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px}
+.multi-front{position:relative;height:100%;background:rgba(255,255,255,.94);padding:10px;
+  box-shadow:0 10px 26px rgba(73,45,130,.15)}
+.multi-front img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;background:#eee5f5}
+.multi-num{position:absolute;top:16px;left:16px;background:var(--ink);color:#fff;border-radius:999px;
+  min-width:28px;height:28px;display:grid;place-items:center;font-size:12px;font-weight:900;padding:0 7px}
+.multi-title{font-size:14px;font-weight:900;line-height:1.4;margin:10px 2px 3px;min-height:39px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.multi-artist{font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.45;margin:0 2px 4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.multi-back{position:absolute;inset:0;transform:rotateY(180deg);color:#fff;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;
+  background:linear-gradient(115deg,rgba(255,255,255,.5),transparent 35%,rgba(255,255,255,.25) 55%,transparent 72%),
+  repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 8px,transparent 8px 18px),
+  linear-gradient(155deg,var(--c1),var(--c2) 75%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 10px 18px rgba(73,45,130,.2)}
+.multi-back b{font-size:12px;letter-spacing:.14em;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.multi-actions{max-width:520px;margin:22px auto 0}
+.secondary:disabled{opacity:.65}
 .collection-list{display:grid;gap:12px;max-width:680px;margin:0 auto}
 .item{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.9);border-radius:20px;padding:12px;
   box-shadow:0 8px 22px rgba(73,45,130,.10);text-align:left}
@@ -154,6 +188,7 @@ h1 .hl{color:var(--pink);text-decoration:underline wavy var(--sun) 4px;text-unde
 footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;padding:38px 12px 0;font-weight:600}
 @media(min-width:760px){
   .pack-grid{grid-template-columns:repeat(3,1fr)}
+  .multi-grid{grid-template-columns:repeat(5,1fr)}
   .stage{height:470px}.pack3d{width:262px;height:392px}
   .result{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:880px;align-items:center}
   .result-body{text-align:left;padding:8px 6px}
@@ -180,7 +215,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;paddi
       <div class="hero">
         <span class="eyebrow">1 PACK = 1 SONG</span>
         <h1>きょうの一曲、<br><span class="hl">パックから。</span></h1>
-        <p class="lead">株式会社DDの楽曲が入ったパックを開けると、ランダムに一曲。知ってる曲も、はじめましての曲も、その場で試聴できます。</p>
+        <p class="lead">株式会社DDの楽曲が入ったパックを開けると、ランダムに一曲。5連・10連でまとめて開けることもできます。知ってる曲も、はじめましての曲も、その場で試聴できます。</p>
       </div>
       <div class="stage-card">
         <div class="pack-meta"><span class="pack-name" id="currentPackName"></span><span class="pack-count" id="currentPackCount"></span></div>
@@ -191,7 +226,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;paddi
         </div>
         <p class="hint">パックは左右にドラッグ／スワイプで回せます</p>
         <div class="actions">
-          <button class="primary" id="openBtn">パックを開ける</button>
+          <button class="primary" id="openBtn">1パック開ける</button>
+          <div class="row">
+            <button class="multi-btn" id="open5Btn">5連を開ける</button>
+            <button class="multi-btn" id="open10Btn">10連を開ける</button>
+          </div>
           <div class="row">
             <button class="secondary" id="flipBtn">裏面を見る</button>
             <button class="secondary" id="chooseBtn">パックを選ぶ</button>
@@ -232,6 +271,27 @@ footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;paddi
       </article>
     </section>
 
+    <section id="view-multi" class="hidden">
+      <div class="section-head" style="padding-bottom:10px">
+        <span class="eyebrow" id="multiEyebrow">5 SONGS!</span>
+        <h2 id="multiTitle" style="margin-top:12px">5連の結果</h2>
+        <p id="multiLead">気になる曲をタップすると、その場で試聴できます。</p>
+      </div>
+      <div class="multi-wrap">
+        <div class="confetti" id="multiConfetti"></div>
+        <div class="skip-row"><button class="secondary" id="skipBtn">ぜんぶ見る</button></div>
+        <div class="multi-grid" id="multiGrid"></div>
+        <div class="actions multi-actions">
+          <button class="primary" id="againMultiBtn">もう5連開ける</button>
+          <button class="secondary" id="saveAllBtn">♡ 全部コレクションに保存</button>
+          <div class="row">
+            <button class="secondary" id="multiBackBtn">パックに戻る</button>
+            <button class="secondary" id="multiPacksBtn">パックを変える</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-collection" class="hidden">
       <div class="section-head">
         <h2>コレクション</h2>
@@ -267,6 +327,7 @@ const GROUP_NAMES={mesemoa:'MeseMoa.',pandadragon:'パンダドラゴン',relit:
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentPack=PACKS[0], currentSong=null, lastSongId=null, angle=0, opening=false;
+let multiSongs=[], multiCount=5, multiTimers=[], resultFrom='single', multiRun=0;
 
 function poolFor(pack){
   if(!pack.groups) return SONGS;
@@ -274,7 +335,8 @@ function poolFor(pack){
 }
 function setColors(el,p){el.style.setProperty('--c1',p.c1);el.style.setProperty('--c2',p.c2);el.style.setProperty('--c3',p.c3)}
 function show(view){
-  ['home','packs','result','collection'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));
+  ['home','packs','result','multi','collection'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));
+  if(view==='multi')updateSaveAllBtn();
   window.scrollTo({top:0,behavior:'instant'});
 }
 function renderPack(){
@@ -316,8 +378,8 @@ function renderPackGrid(){
 })();
 $('flipBtn').onclick=()=>{angle+=180;applyAngle()};
 
-function makeConfetti(){
-  const c=$('confetti');c.innerHTML='';
+function makeConfetti(c=$('confetti')){
+  c.innerHTML='';
   const colors=['#ff5d8f','#7c5cff','#35b6e8','#ffc531','#22b573'];
   for(let i=0;i<34;i++){const s=document.createElement('i');
     s.style.background=colors[i%colors.length];
@@ -335,17 +397,18 @@ function openPack(){
   show('home');angle=Math.round(angle/360)*360;applyAngle();
   const song=drawSong();currentSong=song;
   $('revealImg').src=song.artwork;$('revealImg').alt='';
-  $('openBtn').disabled=true;$('openBtn').textContent='開封中…';
+  ['openBtn','open5Btn','open10Btn'].forEach(id=>$(id).disabled=true);$('openBtn').textContent='開封中…';
   makeConfetti();
   setTimeout(()=>$('stage').classList.add('opening'),260);
   setTimeout(()=>{
     $('stage').classList.remove('opening');
-    $('openBtn').disabled=false;$('openBtn').textContent='パックを開ける';
+    ['openBtn','open5Btn','open10Btn'].forEach(id=>$(id).disabled=false);$('openBtn').textContent='1パック開ける';
     opening=false;renderResult(song);show('result');
   },2050);
 }
-function renderResult(song){
-  currentSong=song;
+function renderResult(song,from='single'){
+  currentSong=song;resultFrom=from;
+  $('nextBtn').textContent=from==='multi'?'結果一覧に戻る':'次のパックを開ける';
   const pack=PACKS.find(p=>p.groups&&p.groups.length===1&&p.groups[0]===song.groups[0])||currentPack;
   setColors(document.documentElement,currentPack.id==='all'?pack:currentPack);
   $('resultJacket').src=song.artwork;
@@ -360,6 +423,71 @@ function renderResult(song){
     allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
     sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe>`;
   updateSaveBtn();
+}
+/* 5連・10連 */
+function drawSongs(n,pack=currentPack){
+  let pool=poolFor(pack).slice();
+  if(pool.length>n&&lastSongId)pool=pool.filter(s=>s.id!==lastSongId);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const songs=pool.slice(0,n);
+  if(songs.length)lastSongId=songs[songs.length-1].id;
+  return songs;
+}
+function clearMultiTimers(){multiTimers.forEach(clearTimeout);multiTimers=[]}
+function revealAllMulti(){
+  multiRun++;clearMultiTimers();
+  document.querySelectorAll('.multi-card').forEach(c=>{c.classList.add('revealed');c.disabled=false});
+  $('skipBtn').classList.add('hidden');
+}
+function openMulti(n){
+  if(opening)return;
+  multiCount=n;multiSongs=drawSongs(n);
+  setColors(document.documentElement,currentPack);
+  $('multiEyebrow').textContent=n+' SONGS!';
+  $('multiTitle').textContent=n+'連の結果';
+  $('multiLead').textContent=(currentPack.id==='all'?currentPack.name:currentPack.name+' パック')+'から'+n+'曲。気になる曲をタップすると、その場で試聴できます。';
+  $('againMultiBtn').textContent='もう'+n+'連開ける';
+  $('skipBtn').classList.remove('hidden');
+  const grid=$('multiGrid');grid.innerHTML='';
+  multiSongs.forEach((song,i)=>{
+    const b=document.createElement('button');
+    b.className='multi-card';b.disabled=true;
+    b.setAttribute('aria-label',song.title+' を試聴する');
+    b.innerHTML=`<div class="multi-inner">
+      <div class="multi-front"><img src="${esc(song.artwork)}" alt="">
+        <span class="multi-num">${i+1}</span>
+        <div class="multi-title">${esc(song.title)}</div>
+        <div class="multi-artist">${esc(song.artist)}</div></div>
+      <div class="multi-back"><div class="mini-disc"></div><b>DD SONG PACK</b></div>
+    </div>`;
+    b.querySelector('img').onerror=e=>{e.target.onerror=null;e.target.src=song.artworkSmall};
+    b.onclick=()=>{renderResult(song,'multi');show('result')};
+    grid.appendChild(b);
+  });
+  show('multi');
+  const c=$('multiConfetti');c.classList.remove('play');makeConfetti(c);
+  void c.offsetWidth;c.classList.add('play');
+  clearMultiTimers();
+  const run=++multiRun, step=n===5?220:150;
+  const imgs=[...grid.querySelectorAll('img')];
+  Promise.race([
+    Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(r=>{img.addEventListener('load',r);img.addEventListener('error',r)}))),
+    new Promise(r=>setTimeout(r,1400))
+  ]).then(()=>{
+    if(run!==multiRun)return;
+    [...grid.children].forEach((card,i)=>{
+      multiTimers.push(setTimeout(()=>{
+        card.classList.add('revealed');card.disabled=false;
+        if(i===n-1)$('skipBtn').classList.add('hidden');
+      },150+i*step));
+    });
+  });
+}
+function updateSaveAllBtn(){
+  const b=$('saveAllBtn');if(!b)return;
+  const all=multiSongs.length&&multiSongs.every(s=>isSaved(s.id));
+  b.textContent=all?'♥ 全部保存済み':'♡ 全部コレクションに保存';
+  b.disabled=!!all;
 }
 /* collection */
 const KEY='dd-song-pack-collection-v1';
@@ -389,13 +517,24 @@ function renderCollection(){
     d.innerHTML=`<img src="${esc(song.artworkSmall)}" alt="">
       <button class="info"><b>${esc(song.title)}</b><span>${esc(song.artist)} ・ ${date}に保存</span></button>
       <button class="del" aria-label="コレクションから削除">×</button>`;
-    d.querySelector('.info').onclick=()=>{renderResult(song);show('result')};
+    d.querySelector('.info').onclick=()=>{renderResult(song,'collection');show('result')};
     d.querySelector('.del').onclick=()=>{saveCollection(loadCollection().filter(y=>y.id!==song.id));renderCollection()};
     list.appendChild(d);
   });
 }
 $('openBtn').onclick=openPack;
-$('nextBtn').onclick=openPack;
+$('open5Btn').onclick=()=>openMulti(5);
+$('open10Btn').onclick=()=>openMulti(10);
+$('skipBtn').onclick=revealAllMulti;
+$('againMultiBtn').onclick=()=>openMulti(multiCount);
+$('multiBackBtn').onclick=()=>{clearMultiTimers();renderPack();show('home')};
+$('multiPacksBtn').onclick=()=>{clearMultiTimers();show('packs')};
+$('saveAllBtn').onclick=()=>{
+  const a=loadCollection(),now=new Date().toISOString();
+  const added=multiSongs.filter(s=>!a.some(x=>x.id===s.id)).map(s=>({id:s.id,savedAt:now}));
+  saveCollection(added.concat(a));updateSaveAllBtn();
+};
+$('nextBtn').onclick=()=>resultFrom==='multi'?show('multi'):openPack();
 $('chooseBtn').onclick=()=>show('packs');
 $('resultPacksBtn').onclick=()=>show('packs');
 $('navPacks').onclick=()=>show('packs');
@@ -408,7 +547,9 @@ if(q.get('pack')){const p=PACKS.find(x=>x.id===q.get('pack'));if(p){currentPack=
 if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
 if(q.get('view')==='packs')show('packs');
 if(q.get('view')==='collection'){renderCollection();show('collection')}
-window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,openPack,renderResult,renderCollection,loadCollection,selectPack,show};
+if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')revealAllMulti()}
+window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,renderResult,renderCollection,loadCollection,selectPack,show,
+  state:()=>({multiSongs,multiCount,currentPack,currentSong,lastSongId,resultFrom})};
 </script>
 </body>
 </html>
