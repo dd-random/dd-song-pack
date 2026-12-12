@@ -452,7 +452,7 @@ body.cut-active{overflow:hidden}
   </header>
 
   <main>
-    <section id="view-home">
+    <section id="view-home" class="hidden">
       <div class="hero">
         <span class="eyebrow">1 PACK = 1 SONG</span>
         <h1>きょうの一曲、<br><span class="hl">パックから。</span></h1>
@@ -482,7 +482,7 @@ body.cut-active{overflow:hidden}
       </div>
     </section>
 
-    <section id="view-packs" class="hidden">
+    <section id="view-packs">
       <div class="section-head">
         <h2>どのパックにする？</h2>
         <p>全部入りから引くもよし、グループを決めて引くもよし。</p>
@@ -1017,12 +1017,13 @@ $('chooseBtn').onclick=()=>show('packs');
 $('resultPacksBtn').onclick=()=>show('packs');
 $('navPacks').onclick=()=>show('packs');
 $('navCollection').onclick=()=>{renderCollection();show('collection')};
-$('logoBtn').onclick=()=>{renderPack();show('home')};
+$('logoBtn').onclick=()=>show('packs');
 
-renderPack();renderPackGrid();saveCollection(loadCollection());
+renderPack();renderPackGrid();saveCollection(loadCollection());show('packs');
 const q=new URLSearchParams(location.search);
-if(q.get('pack')){const p=PACKS.find(x=>x.id===q.get('pack'));if(p){currentPack=p;renderPack()}}
+if(q.get('pack')){const p=PACKS.find(x=>x.id===q.get('pack'));if(p)selectPack(p)}
 if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
+if(q.get('view')==='home')show('home');
 if(q.get('view')==='packs')show('packs');
 if(q.get('view')==='collection'){renderCollection();show('collection')}
 if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
