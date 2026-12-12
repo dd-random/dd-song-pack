@@ -206,7 +206,7 @@ body.cut-active{overflow:hidden}
   background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98) 0 150px,rgba(255,246,236,.94) 330px,rgba(234,244,255,.96) 100%);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .cut-scene{position:relative;width:min(100%,370px);text-align:center}
-.cut-status{margin-top:10px;font-size:17px;font-weight:900;letter-spacing:.04em;min-height:25px}
+.cut-status{position:relative;z-index:14;margin-top:10px;font-size:17px;font-weight:900;letter-spacing:.04em;min-height:25px}
 .cut-stage{position:relative;height:438px;overflow:visible;display:flex;align-items:center;justify-content:center}
 .cut-stage.count-1{align-items:flex-end;padding-bottom:14px}
 .cut-stage.count-5{height:452px}
@@ -430,6 +430,20 @@ body.cut-active{overflow:hidden}
 .cut-flash{top:-.1em}.cut-glow{top:-1.7em}
 .cut-card{top:1.97em}.cut-sparks i{top:1.88em}
 .cut-pack{filter:drop-shadow(0 1em 1.1em rgba(73,45,130,.22))}
+/* 5連・10連も裏面ではなく、その曲のジャケットが口から大きく出る */
+.cut-stage.count-5 .cut-card-song,.cut-stage.count-10 .cut-card-song{
+  width:11.2em;height:11.2em;padding:.45em;border-radius:1em;--rise:-9.4em;
+  box-shadow:inset 0 0 0 .32em #fff,0 1.2em 2.2em rgba(73,45,130,.34)}
+.cut-stage.count-5 .cut-card-song img,.cut-stage.count-10 .cut-card-song img{
+  inset:.45em;width:calc(100% - .9em);height:calc(100% - .9em);border-radius:.68em}
+.cut-stage.count-5 .cut-card-song .mini-disc,.cut-stage.count-10 .cut-card-song .mini-disc{
+  width:2.9em;height:2.9em}
+/* ジャケットは開封中に見えているので、結果は裏面フリップなしで表向きに並ぶ */
+.multi-card{opacity:0;transform:translateY(10px) scale(.98);
+  transition:opacity .22s ease,transform .28s cubic-bezier(.2,.9,.3,1.1)}
+.multi-card.revealed{opacity:1;transform:translateY(0) scale(1)}
+.multi-inner,.multi-card.revealed .multi-inner{transform:none;transition:none}
+.multi-back{display:none}
 @media(min-width:760px){
   .pack3d{width:266px;height:392px}
   .face{font-size:18.667px}
@@ -586,6 +600,28 @@ const CUT_TIMINGS={1:{first:430,interval:0,total:1320},
   10:{first:430,interval:400,total:4920}};
 const CUT_MS=CUT_TIMINGS[1].total;
 let cutRun=0, cutTimers=[], cutActions=null;
+const artworkPreloads=new Map();
+function preloadArtwork(songs){
+  (songs||[]).forEach(song=>{
+    if(!song||!song.artwork||artworkPreloads.has(song.artwork))return;
+    const img=new Image();img.decoding='async';
+    artworkPreloads.set(song.artwork,img);
+    img.onerror=()=>{img.onerror=null;if(song.artworkSmall&&song.artworkSmall!==song.artwork)img.src=song.artworkSmall};
+    img.src=song.artwork;
+  });
+}
+function bindCutArtwork(img,song){
+  let triedSmall=false;
+  const loaded=()=>{if(img.naturalWidth)img.classList.add('loaded')};
+  const failed=()=>{
+    img.classList.remove('loaded');
+    if(!triedSmall&&song.artworkSmall&&song.artworkSmall!==song.artwork){
+      triedSmall=true;img.src=song.artworkSmall;
+    }
+  };
+  img.onload=loaded;img.onerror=failed;
+  if(img.complete)(img.naturalWidth?loaded:failed)();
+}
 
 function poolFor(pack){
   if(!pack.groups) return SONGS;
@@ -768,9 +804,8 @@ function cutSparks(){
 }
 function cutPackHtml(count,song,index){
   const p=currentPack;
-  const card=count===1
-    ? `<div class="cut-card cut-card-song"><div class="mini-disc"></div><b>DD SONG<br>PACK</b><img src="${esc(song.artwork)}" alt=""></div>`
-    : `<div class="cut-card cut-card-back"><div class="mini-disc"></div><b>DD SONG<br>PACK</b></div>`;
+  const rot=count===1?2:(index%2?2.4:-2.4);
+  const card=`<div class="cut-card cut-card-song" style="--rot:${rot}deg"><div class="mini-disc"></div><b>DD SONG<br>PACK</b><img data-cut-artwork="${index}" src="${esc(song.artwork)}" alt="${esc(song.title)} のジャケット"></div>`;
   return `<div class="cut-pack-slot" style="--enter-delay:${index*22}ms;z-index:${10+index}">
     <div class="cut-pack" data-cut-index="${index}" aria-label="${index+1}パック目">
       <div class="cut-glow"></div>
@@ -802,12 +837,8 @@ function renderCutScene(count,songs){
   const stage=$('cutStage');
   stage.className='cut-stage count-'+count;
   stage.innerHTML=`<div class="cut-rows">${rows}</div><div class="confetti" id="cutConfetti"></div>`;
-  const img=stage.querySelector('.cut-card-song img');
-  if(img){
-    img.onload=()=>img.classList.add('loaded');
-    img.onerror=e=>{e.target.onerror=null;e.target.src=songs[0].artworkSmall};
-    if(img.complete&&img.naturalWidth)img.classList.add('loaded');
-  }
+  stage.querySelectorAll('.cut-card-song img').forEach(img=>
+    bindCutArtwork(img,songs[Number(img.dataset.cutArtwork)]));
   makeConfetti($('cutConfetti'));
 }
 function clearCutTimers(){cutTimers.forEach(clearTimeout);cutTimers=[]}
@@ -826,6 +857,7 @@ function finishCut(skipped,run){
 }
 function skipCut(){finishCut(true)}
 function startCut(count,songs,onDone,onSkip){
+  preloadArtwork(songs);
   opening=true;setOpeningUI(true);soundLog=[];
   if(reducedMotion()){
     opening=false;setOpeningUI(false);onSkip();return;
@@ -865,7 +897,7 @@ function openPack(){
   clearMultiTimers();multiRun++;
   angle=Math.round(angle/360)*360;applyAngle();
   setColors(document.documentElement,currentPack);
-  const song=drawSong();currentSong=song;
+  const song=drawSong();currentSong=song;preloadArtwork([song]);
   const done=()=>{renderResult(song);show('result')};
   startCut(1,[song],done,done);
 }
@@ -903,7 +935,7 @@ function revealAllMulti(){
   $('skipBtn').classList.add('hidden');
 }
 function prepareMulti(n){
-  multiCount=n;multiSongs=drawSongs(n);
+  multiCount=n;multiSongs=drawSongs(n);preloadArtwork(multiSongs);
   clearMultiTimers();multiRun++;
   setColors(document.documentElement,currentPack);
   $('multiEyebrow').textContent=n+' SONGS!';
@@ -936,20 +968,14 @@ function startMultiReveal(){
   const c=$('multiConfetti');c.classList.remove('play');makeConfetti(c);
   void c.offsetWidth;c.classList.add('play');
   clearMultiTimers();
-  const run=++multiRun, step=n===5?115:78;
-  const imgs=[...grid.querySelectorAll('img')];
-  Promise.race([
-    Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(r=>{img.addEventListener('load',r);img.addEventListener('error',r)}))),
-    new Promise(r=>setTimeout(r,1400))
-  ]).then(()=>{
-    if(run!==multiRun)return;
-    [...grid.children].forEach((card,i)=>{
-      multiTimers.push(setTimeout(()=>{
-        if(run!==multiRun)return;
-        card.classList.add('revealed');card.disabled=false;
-        if(i===n-1)$('skipBtn').classList.add('hidden');
-      },60+i*step));
-    });
+  const run=++multiRun, step=35;
+  /* ジャケットはパックから出た時点で見えているため、画像待ちや裏面フリップはしない */
+  [...grid.children].forEach((card,i)=>{
+    multiTimers.push(setTimeout(()=>{
+      if(run!==multiRun)return;
+      card.classList.add('revealed');card.disabled=false;
+      if(i===n-1)$('skipBtn').classList.add('hidden');
+    },30+i*step));
   });
 }
 function openMulti(n){
@@ -1029,6 +1055,7 @@ if(q.get('view')==='collection'){renderCollection();show('collection')}
 if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
 window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,CUT_TIMINGS,
   setSoundEnabled,soundLog:()=>soundLog.slice(),soundEnabled:()=>soundEnabled,holdCut:()=>clearCutTimers(),
+  artworkPreloads:()=>[...artworkPreloads.keys()],
   renderResult,renderCollection,loadCollection,selectPack,show,
   state:()=>({multiSongs,multiCount,currentPack,currentSong,lastSongId,resultFrom,opening,cutActive:!!cutActions})};
 </script>
