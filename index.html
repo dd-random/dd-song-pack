@@ -448,6 +448,34 @@ body.cut-active{overflow:hidden}
   .pack3d{width:266px;height:392px}
   .face{font-size:18.667px}
 }
+/* 共有 */
+.share-btn{border:2px solid rgba(124,92,255,.38);background:rgba(255,255,255,.96);border-radius:999px;
+  padding:13px 18px;font-weight:900;color:var(--violet);font-size:15px;box-shadow:0 7px 18px rgba(73,45,130,.10)}
+.site-share{margin-top:14px;padding:9px 17px;font-size:13px;background:rgba(255,255,255,.78)}
+.shared-note{max-width:520px;margin:14px auto 0;background:rgba(255,255,255,.92);border:2px solid rgba(124,92,255,.22);
+  border-radius:18px;padding:12px 16px;color:var(--ink);font-size:13px;font-weight:800;line-height:1.65;text-align:center}
+.shared-note b{color:var(--violet)}
+.share-overlay{position:fixed;inset:0;z-index:90;display:grid;align-items:end;justify-items:center;
+  padding:18px 14px calc(18px + env(safe-area-inset-bottom));background:rgba(43,33,64,.42);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.share-sheet{position:relative;width:min(100%,460px);max-height:calc(100vh - 36px);overflow:auto;
+  background:#fff9f2;border:2px solid rgba(255,255,255,.95);border-radius:30px;box-shadow:0 24px 60px rgba(43,33,64,.30);
+  padding:24px 20px 20px}
+.share-sheet h2{margin:0 42px 12px 0;font-size:23px;line-height:1.3}
+.share-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:50%;
+  background:#f2ecfa;color:var(--muted);font-size:21px;font-weight:900;line-height:1}
+.share-preview{margin:0;background:#fff;border:2px solid rgba(43,33,64,.08);border-radius:18px;
+  padding:14px 15px;font-size:14px;font-weight:700;line-height:1.75;overflow-wrap:anywhere}
+.share-url{width:100%;margin:11px 0 15px;border:2px solid rgba(43,33,64,.12);border-radius:14px;
+  background:#fff;color:var(--muted);padding:11px 12px;font:600 11.5px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+.share-actions{display:grid;gap:10px}
+.share-actions .primary,.share-actions .secondary,.share-x{width:100%;text-align:center}
+.share-x{display:block;border:0;border-radius:999px;padding:14px 18px;background:var(--ink);color:#fff;
+  font-size:15px;font-weight:900;text-decoration:none}
+.share-copy-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.share-copy-row .secondary{font-size:13px;padding:12px 5px}
+.share-status{min-height:22px;margin:12px 0 0;text-align:center;color:#d92d68;font-size:13px;font-weight:900}
+@media(min-width:760px){.share-overlay{align-items:center}}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -500,13 +528,15 @@ body.cut-active{overflow:hidden}
       <div class="section-head">
         <h2>どのパックにする？</h2>
         <p>全部入りから引くもよし、グループを決めて引くもよし。</p>
+        <button class="share-btn site-share" id="siteShareBtn" type="button">↗ サイトを共有</button>
       </div>
       <div class="pack-grid" id="packGrid"></div>
     </section>
 
     <section id="view-result" class="hidden">
       <div class="section-head" style="padding-bottom:4px">
-        <span class="eyebrow">YOU GOT A SONG!</span>
+        <span class="eyebrow" id="resultEyebrow">YOU GOT A SONG!</span>
+        <div class="shared-note hidden" id="sharedResultNote"><b>共有された結果です。</b><br>この曲は試聴したり、コレクションに保存したりできます。</div>
       </div>
       <article class="result">
         <img class="jacket" id="resultJacket" alt="">
@@ -519,6 +549,7 @@ body.cut-active{overflow:hidden}
           <a class="apple-link" id="appleLink" target="_blank" rel="noopener">Apple Musicで聴く ↗</a>
           <div class="actions">
             <button class="primary" id="nextBtn">次のパックを開ける</button>
+            <button class="share-btn" id="resultShareBtn" type="button">↗ 結果を共有</button>
             <div class="row">
               <button class="secondary save" id="saveBtn">♡ 保存する</button>
               <button class="secondary" id="resultPacksBtn">パックを変える</button>
@@ -533,6 +564,7 @@ body.cut-active{overflow:hidden}
         <span class="eyebrow" id="multiEyebrow">5 SONGS!</span>
         <h2 id="multiTitle" style="margin-top:12px">5連の結果</h2>
         <p id="multiLead">気になる曲をタップすると、その場で試聴できます。</p>
+        <div class="shared-note hidden" id="sharedMultiNote"><b>共有された結果です。</b><br>気になる曲は試聴したり、コレクションに保存したりできます。</div>
       </div>
       <div class="multi-wrap">
         <div class="confetti" id="multiConfetti"></div>
@@ -540,6 +572,7 @@ body.cut-active{overflow:hidden}
         <div class="multi-grid" id="multiGrid"></div>
         <div class="actions multi-actions">
           <button class="primary" id="againMultiBtn">もう5連開ける</button>
+          <button class="share-btn" id="multiShareBtn" type="button">↗ 結果を共有</button>
           <button class="secondary" id="saveAllBtn">♡ 全部コレクションに保存</button>
           <div class="row">
             <button class="secondary" id="multiBackBtn">パックに戻る</button>
@@ -575,6 +608,24 @@ body.cut-active{overflow:hidden}
   </div>
 </div>
 
+<div class="share-overlay hidden" id="shareOverlay">
+  <div class="share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button class="share-close" id="shareCloseBtn" type="button" aria-label="共有を閉じる">×</button>
+    <h2 id="shareTitle">結果を共有</h2>
+    <p class="share-preview" id="sharePreview"></p>
+    <input class="share-url" id="shareUrl" type="text" readonly aria-label="共有URL">
+    <div class="share-actions">
+      <button class="primary hidden" id="nativeShareBtn" type="button">ほかのアプリへ共有</button>
+      <a class="share-x" id="xShareLink" target="_blank" rel="noopener">Xに投稿</a>
+      <div class="share-copy-row">
+        <button class="secondary" id="copyTextBtn" type="button">文とリンクをコピー</button>
+        <button class="secondary" id="copyLinkBtn" type="button">リンクだけコピー</button>
+      </div>
+    </div>
+    <p class="share-status" id="shareStatus" aria-live="polite"></p>
+  </div>
+</div>
+
 <script src="songs.js"></script>
 <script>
 const DATA=window.DD_SONG_DATA, SONGS=DATA.songs;
@@ -597,6 +648,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentPack=PACKS[0], currentSong=null, lastSongId=null, angle=0, opening=false;
 let multiSongs=[], multiCount=5, multiTimers=[], resultFrom='single', multiRun=0;
+let resultShared=false, multiShared=false, currentShare=null;
 const CUT_TIMINGS={1:{first:430,interval:0,total:1320},
   5:{first:460,interval:500,total:3300},
   10:{first:430,interval:400,total:4920}};
@@ -687,6 +739,84 @@ function renderPackGrid(){
       <div class="name">${esc(p.id==='all'?p.name:p.name+' パック')}</div><div class="num">${poolFor(p).length}曲入り</div>`;
     b.onclick=()=>selectPack(p);$('packGrid').appendChild(b);
   });
+}
+/* 共有（URLには並び順ではなくApple Musicの安定した曲IDを入れる） */
+const SITE_URL='https://dd-random.github.io/dd-song-pack/';
+function packDisplayName(p){return p.id==='all'?p.name:p.name+'パック'}
+function shortTitle(title,max=28){
+  const chars=[...String(title)];
+  return chars.length>max?chars.slice(0,max).join('')+'…':String(title);
+}
+function resultShareData(pack,songs){
+  const list=(songs||[]).slice();
+  const url=SITE_URL+'?share=1&pack='+encodeURIComponent(pack.id)+'&n='+list.length+
+    '&s='+list.map(s=>encodeURIComponent(s.id)).join(',');
+  let text;
+  if(list.length===1){
+    text='DD SONG PACKの'+packDisplayName(pack)+'を開けたら、'+list[0].artist+'「'+list[0].title+'」が出たよ！';
+  }else{
+    text='DD SONG PACKの'+packDisplayName(pack)+'で'+list.length+'連したら、「'+
+      shortTitle(list[0].title)+'」など'+list.length+'曲が出たよ！結果はこちら。';
+  }
+  return {kind:'result',title:'結果を共有',text,url};
+}
+function siteShareData(){
+  return {kind:'site',title:'サイトを共有',
+    text:'株式会社DDの楽曲がパックから出てくる「DD SONG PACK」で遊んでみてね！',url:SITE_URL};
+}
+function xShareUrl(data){
+  return 'https://x.com/intent/tweet?text='+encodeURIComponent(data.text)+'&url='+encodeURIComponent(data.url);
+}
+function nativeShareAvailable(data){
+  if(!navigator.share)return false;
+  if(!navigator.canShare)return true;
+  try{return navigator.canShare({title:'DD SONG PACK',text:data.text,url:data.url})}catch(e){return false}
+}
+function openShare(data){
+  currentShare=data;
+  $('shareTitle').textContent=data.title;
+  $('sharePreview').textContent=data.text;
+  $('shareUrl').value=data.url;
+  $('shareStatus').textContent='';
+  $('xShareLink').href=xShareUrl(data);
+  $('nativeShareBtn').classList.toggle('hidden',!nativeShareAvailable(data));
+  $('shareOverlay').classList.remove('hidden');
+  $('shareCloseBtn').focus({preventScroll:true});
+}
+function closeShare(){$('shareOverlay').classList.add('hidden')}
+async function copyText(value){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(value);return true;
+    }
+  }catch(e){}
+  const area=document.createElement('textarea');
+  area.value=value;area.setAttribute('readonly','');
+  area.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(area);
+  area.focus();area.select();area.setSelectionRange(0,area.value.length);
+  let ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  area.remove();
+  return ok;
+}
+async function copyShare(withText){
+  if(!currentShare)return;
+  const value=withText?currentShare.text+'\n'+currentShare.url:currentShare.url;
+  const ok=await copyText(value);
+  $('shareStatus').textContent=ok?'✓ コピーしました':'コピーできなかったので、上のリンクを選択してコピーしてね';
+  if(!ok){$('shareUrl').focus();$('shareUrl').select()}
+}
+function parseSharedResult(params){
+  if(params.get('share')!=='1')return null;
+  const pack=PACKS.find(p=>p.id===params.get('pack')); /* 非表示パックはPACKSにいない */
+  const n=Number(params.get('n'));
+  const ids=(params.get('s')||'').split(',').map(x=>x.trim()).filter(Boolean);
+  if(!pack||![1,5,10].includes(n)||ids.length!==n||new Set(ids).size!==n)return null;
+  const pool=new Map(poolFor(pack).map(s=>[s.id,s]));
+  const songs=ids.map(id=>pool.get(id));
+  if(songs.some(s=>!s))return null;
+  return {pack,songs};
 }
 /* drag to rotate */
 (()=>{const el=$('pack3d');let down=false,startX=0,startA=0;
@@ -903,9 +1033,13 @@ function openPack(){
   const done=()=>{renderResult(song);show('result')};
   startCut(1,[song],done,done);
 }
-function renderResult(song,from='single'){
+function renderResult(song,from='single',shared=false){
   currentSong=song;resultFrom=from;
-  $('nextBtn').textContent=from==='multi'?'結果一覧に戻る':'次のパックを開ける';
+  resultShared=from==='multi'?multiShared:!!shared;
+  $('resultEyebrow').textContent=resultShared?'SHARED RESULT':'YOU GOT A SONG!';
+  $('sharedResultNote').classList.toggle('hidden',!resultShared);
+  $('resultShareBtn').classList.toggle('hidden',from!=='single');
+  $('nextBtn').textContent=from==='multi'?'結果一覧に戻る':resultShared?'自分もパックを開ける':'次のパックを開ける';
   const pack=ALL_PACKS.find(p=>p.groups&&p.groups.length===1&&p.groups[0]===song.groups[0])||currentPack;
   setColors(document.documentElement,currentPack.id==='all'?pack:currentPack);
   $('resultJacket').src=song.artwork;
@@ -936,14 +1070,15 @@ function revealAllMulti(){
   document.querySelectorAll('.multi-card').forEach(c=>{c.classList.add('revealed');c.disabled=false});
   $('skipBtn').classList.add('hidden');
 }
-function prepareMulti(n){
-  multiCount=n;multiSongs=drawSongs(n);preloadArtwork(multiSongs);
+function prepareMulti(n,songs=null,shared=false){
+  multiCount=n;multiSongs=songs?songs.slice():drawSongs(n);multiShared=!!shared;preloadArtwork(multiSongs);
   clearMultiTimers();multiRun++;
   setColors(document.documentElement,currentPack);
-  $('multiEyebrow').textContent=n+' SONGS!';
+  $('multiEyebrow').textContent=multiShared?'SHARED RESULT':n+' SONGS!';
   $('multiTitle').textContent=n+'連の結果';
   $('multiLead').textContent=(currentPack.id==='all'?currentPack.name:currentPack.name+' パック')+'から'+n+'曲。気になる曲をタップすると、その場で試聴できます。';
-  $('againMultiBtn').textContent='もう'+n+'連開ける';
+  $('sharedMultiNote').classList.toggle('hidden',!multiShared);
+  $('againMultiBtn').textContent=multiShared?'自分もパックを開ける':'もう'+n+'連開ける';
   $('skipBtn').classList.remove('hidden');
   const grid=$('multiGrid');grid.innerHTML='';
   multiSongs.forEach((song,i)=>{
@@ -1032,7 +1167,7 @@ $('openBtn').onclick=openPack;
 $('open5Btn').onclick=()=>openMulti(5);
 $('open10Btn').onclick=()=>openMulti(10);
 $('skipBtn').onclick=()=>{if(cutActions)skipCut();else revealAllMulti()};
-$('againMultiBtn').onclick=()=>openMulti(multiCount);
+$('againMultiBtn').onclick=()=>{if(multiShared){clearMultiTimers();show('packs')}else openMulti(multiCount)};
 $('multiBackBtn').onclick=()=>{clearMultiTimers();renderPack();show('home')};
 $('multiPacksBtn').onclick=()=>{clearMultiTimers();show('packs')};
 $('saveAllBtn').onclick=()=>{
@@ -1040,30 +1175,67 @@ $('saveAllBtn').onclick=()=>{
   const added=multiSongs.filter(s=>!a.some(x=>x.id===s.id)).map(s=>({id:s.id,savedAt:now}));
   saveCollection(added.concat(a));updateSaveAllBtn();
 };
-$('nextBtn').onclick=()=>resultFrom==='multi'?show('multi'):openPack();
+$('nextBtn').onclick=()=>resultFrom==='multi'?show('multi'):resultShared?show('packs'):openPack();
 $('chooseBtn').onclick=()=>show('packs');
 $('resultPacksBtn').onclick=()=>show('packs');
 $('navPacks').onclick=()=>show('packs');
 $('navCollection').onclick=()=>{renderCollection();show('collection')};
 $('logoBtn').onclick=()=>show('packs');
 
+$('siteShareBtn').onclick=()=>openShare(siteShareData());
+$('resultShareBtn').onclick=()=>{if(currentSong)openShare(resultShareData(currentPack,[currentSong]))};
+$('multiShareBtn').onclick=()=>{if(multiSongs.length)openShare(resultShareData(currentPack,multiSongs))};
+$('shareCloseBtn').onclick=closeShare;
+$('shareOverlay').addEventListener('click',e=>{if(e.target===$('shareOverlay'))closeShare()});
+$('shareUrl').addEventListener('click',e=>e.target.select());
+$('copyTextBtn').onclick=()=>copyShare(true);
+$('copyLinkBtn').onclick=()=>copyShare(false);
+$('nativeShareBtn').onclick=async()=>{
+  if(!currentShare||!navigator.share)return;
+  try{
+    await navigator.share({title:'DD SONG PACK',text:currentShare.text,url:currentShare.url});
+    $('shareStatus').textContent='✓ 共有しました';
+  }catch(e){
+    if(e&&e.name==='AbortError')$('shareStatus').textContent='';
+    else $('shareStatus').textContent='共有シートを開けなかったので、Xやコピーを使ってね';
+  }
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('shareOverlay').classList.contains('hidden'))closeShare();
+});
+
 renderPack();renderPackGrid();saveCollection(loadCollection());show('packs');
 const q=new URLSearchParams(location.search);
-const requestedPack=q.get('pack')?ALL_PACKS.find(x=>x.id===q.get('pack')):null;
-const hiddenPackRequested=!!(requestedPack&&requestedPack.hidden);
-if(requestedPack)selectPack(requestedPack);
-if(!hiddenPackRequested){
-  if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
-  if(q.get('view')==='home')show('home');
-  if(q.get('view')==='packs')show('packs');
-  if(q.get('view')==='collection'){renderCollection();show('collection')}
-  if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
+if(q.has('share')){
+  const shared=parseSharedResult(q);
+  if(!shared){
+    show('packs'); /* 欠けた・不正な共有URLや非表示パックは一覧へ */
+  }else{
+    currentPack=shared.pack;renderPack();
+    if(shared.songs.length===1){
+      renderResult(shared.songs[0],'single',true);show('result');
+    }else{
+      prepareMulti(shared.songs.length,shared.songs,true);
+      show('multi');revealAllMulti(); /* 共有先では演出なし */
+    }
+  }
+}else{
+  const requestedPack=q.get('pack')?ALL_PACKS.find(x=>x.id===q.get('pack')):null;
+  const hiddenPackRequested=!!(requestedPack&&requestedPack.hidden);
+  if(requestedPack)selectPack(requestedPack);
+  if(!hiddenPackRequested){
+    if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
+    if(q.get('view')==='home')show('home');
+    if(q.get('view')==='packs')show('packs');
+    if(q.get('view')==='collection'){renderCollection();show('collection')}
+    if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
+  }
 }
 window.__DD_TEST__={PACKS,ALL_PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,CUT_TIMINGS,
   setSoundEnabled,soundLog:()=>soundLog.slice(),soundEnabled:()=>soundEnabled,holdCut:()=>clearCutTimers(),
   artworkPreloads:()=>[...artworkPreloads.keys()],
-  renderResult,renderCollection,loadCollection,selectPack,show,
-  state:()=>({multiSongs,multiCount,currentPack,currentSong,lastSongId,resultFrom,opening,cutActive:!!cutActions})};
+  renderResult,renderCollection,loadCollection,selectPack,show,SITE_URL,resultShareData,siteShareData,xShareUrl,parseSharedResult,openShare,closeShare,copyText,
+  state:()=>({multiSongs,multiCount,currentPack,currentSong,lastSongId,resultFrom,resultShared,multiShared,currentShare,opening,cutActive:!!cutActions})};
 </script>
 </body>
 </html>
