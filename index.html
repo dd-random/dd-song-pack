@@ -154,7 +154,7 @@ h1 .hl{color:var(--pink);text-decoration:underline wavy var(--sun) 4px;text-unde
 .multi-card{border:0;background:none;padding:0;text-align:left;color:var(--ink);perspective:900px;min-width:0}
 .multi-card:disabled{cursor:default}
 .multi-inner{position:relative;height:100%;transform-style:preserve-3d;transform:rotateY(180deg);
-  transition:transform .55s cubic-bezier(.2,.8,.3,1.15)}
+  transition:transform .44s cubic-bezier(.2,.8,.3,1.15)}
 .multi-card.revealed .multi-inner{transform:rotateY(0)}
 .multi-front,.multi-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px}
 .multi-front{position:relative;height:100%;background:rgba(255,255,255,.94);padding:10px;
@@ -194,117 +194,172 @@ footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;paddi
   .result-body{text-align:left;padding:8px 6px}
 }
 
-/* パック上部を切る開封演出 */
+/* パック上部をシュッと切る開封演出 */
+.sound-row{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:-4px 0 11px}
+.sound-row span{color:var(--muted);font-size:11.5px;font-weight:800}
+.sound-toggle{border:2px solid rgba(43,33,64,.14);background:#fff;color:var(--ink);border-radius:999px;
+  padding:6px 12px;font-size:12px;font-weight:900;line-height:1.2;box-shadow:0 4px 12px rgba(73,45,130,.10)}
+.sound-toggle[aria-pressed="false"]{color:var(--muted);background:rgba(255,255,255,.62);box-shadow:none}
 body.cut-active{overflow:hidden}
 .cut-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;
   padding:20px 18px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;touch-action:manipulation;
   background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98) 0 150px,rgba(255,246,236,.94) 330px,rgba(234,244,255,.96) 100%);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .cut-scene{position:relative;width:min(100%,370px);text-align:center}
-.cut-status{margin-top:10px;font-size:17px;font-weight:900;letter-spacing:.04em}
-.cut-stage{position:relative;height:438px;overflow:visible}
-.cut-stage::after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
-  width:220px;height:25px;border-radius:50%;background:rgba(73,45,130,.20);filter:blur(8px)}
-.cut-pack{position:absolute;left:50%;bottom:14px;width:228px;height:336px;margin-left:-114px;z-index:3;
-  filter:drop-shadow(0 18px 24px rgba(73,45,130,.22))}
-.cut-body{position:absolute;left:0;right:0;top:42px;bottom:0;z-index:3;overflow:hidden;color:#fff;
-  border-radius:4px 4px 18px 18px;
+.cut-status{margin-top:10px;font-size:17px;font-weight:900;letter-spacing:.04em;min-height:25px}
+.cut-stage{position:relative;height:438px;overflow:visible;display:flex;align-items:center;justify-content:center}
+.cut-stage.count-1{align-items:flex-end;padding-bottom:14px}
+.cut-stage.count-5{height:452px}
+.cut-stage.count-10{height:492px}
+.cut-stage::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:min(76%,280px);height:25px;border-radius:50%;background:rgba(73,45,130,.17);filter:blur(8px)}
+.cut-rows{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.cut-stage.count-5 .cut-rows{gap:30px}
+.cut-stage.count-10 .cut-rows{gap:22px}
+.cut-row{display:flex;justify-content:center;align-items:flex-start}
+.cut-stage.count-5 .cut-row{gap:8px}
+.cut-stage.count-10 .cut-row{gap:6px}
+.cut-pack-slot{position:relative;flex:none}
+.cut-overlay.playing .cut-pack-slot{animation:cutPackIn .32s cubic-bezier(.2,.9,.3,1.15) var(--enter-delay,0ms) both}
+.cut-pack{position:relative;width:14.25em;height:21em;font-size:16px;z-index:3;
+  filter:drop-shadow(0 1.1em 1.4em rgba(73,45,130,.20));will-change:transform}
+.cut-stage.count-5 .cut-pack{font-size:7.7px}
+.cut-stage.count-10 .cut-pack{font-size:5.85px}
+.cut-body{position:absolute;left:0;right:0;top:2.625em;bottom:0;z-index:3;overflow:hidden;color:#fff;
+  border-radius:.25em .25em 1.125em 1.125em;
   background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,.35) 48%,rgba(255,255,255,0) 66%),
-    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 10px,rgba(255,255,255,0) 10px 22px),
+    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 .625em,rgba(255,255,255,0) .625em 1.375em),
     linear-gradient(155deg,var(--c1),var(--c2) 72%);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),inset 0 -30px 50px rgba(0,0,0,.16)}
-.cut-body-inner{position:absolute;left:0;right:0;top:0;bottom:30px;padding:20px 18px 8px;
+  box-shadow:inset 0 0 0 max(1px,.125em) rgba(255,255,255,.45),inset 0 -1.875em 3.125em rgba(0,0,0,.16)}
+.cut-body-inner{position:absolute;left:0;right:0;top:0;bottom:1.875em;padding:1.25em 1.125em .5em;
   display:flex;flex-direction:column;align-items:center;text-align:center}
-.cut-body .disc{width:104px;height:104px;margin:15px 0 11px}
-.cut-body .disc::before{inset:29px}.cut-body .disc::after{inset:45px}
-.cut-body .stars{inset:16px 10px auto}
-.cut-top{position:absolute;left:0;right:0;top:0;height:45px;z-index:6;border-radius:18px 18px 2px 2px;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.58) 0 6px,rgba(0,0,0,.12) 6px 12px),
+.cut-body .badge{font-size:.625em;padding:.6em 1.1em;white-space:nowrap}
+.cut-body .disc{width:6.5em;height:6.5em;margin:.94em 0 .69em}
+.cut-body .disc::before{inset:1.8125em}.cut-body .disc::after{inset:2.8125em}
+.cut-body .stars{inset:1em .625em auto;font-size:1.125em}
+.cut-body .pack-title{font-size:1.5em}
+.cut-body .pack-title.long{font-size:1.125em}
+.cut-body .pack-sub{font-size:.625em;margin-top:.8em;white-space:nowrap}
+.cut-body .seal{height:1.875em}
+.cut-body .seal.bottom{border-top-width:max(1px,.125em)}
+.cut-top{position:absolute;left:0;right:0;top:0;height:2.8125em;z-index:6;border-radius:1.125em 1.125em .125em .125em;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.58) 0 .375em,rgba(0,0,0,.12) .375em .75em),
     linear-gradient(90deg,var(--c2),var(--c1));
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.13);
+  box-shadow:inset 0 max(1px,.125em) 0 rgba(255,255,255,.65),inset 0 -.5em .875em rgba(0,0,0,.13);
   -webkit-clip-path:polygon(0 0,100% 0,100% 92%,96% 100%,91% 93%,86% 100%,81% 93%,76% 100%,71% 93%,66% 100%,61% 93%,56% 100%,51% 93%,46% 100%,41% 93%,36% 100%,31% 93%,26% 100%,21% 93%,16% 100%,11% 93%,6% 100%,0 92%);
   clip-path:polygon(0 0,100% 0,100% 92%,96% 100%,91% 93%,86% 100%,81% 93%,76% 100%,71% 93%,66% 100%,61% 93%,56% 100%,51% 93%,46% 100%,41% 93%,36% 100%,31% 93%,26% 100%,21% 93%,16% 100%,11% 93%,6% 100%,0 92%);
-  transform-origin:50% 50%}
-.cut-guide{position:absolute;left:-7px;right:-7px;top:41px;z-index:7;border-top:2px dashed rgba(255,255,255,.96);
-  filter:drop-shadow(0 1px 1px rgba(36,24,56,.75));pointer-events:none}
-.cut-slit{position:absolute;left:0;top:39px;width:100%;height:6px;z-index:8;border-radius:999px;
-  background:linear-gradient(180deg,#fff 0 1px,#241838 1px 5px,rgba(255,255,255,.9) 5px);
-  box-shadow:0 1px 5px rgba(36,24,56,.45);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
-.cut-scissors{position:absolute;left:-54px;top:15px;width:70px;height:54px;z-index:10;pointer-events:none;
-  filter:drop-shadow(0 4px 5px rgba(43,33,64,.28))}
-.cut-scissors svg{display:block;width:100%;height:100%;overflow:visible}
-.cut-mouth{position:absolute;left:9px;right:9px;top:35px;height:17px;z-index:5;border-radius:50%;opacity:0;
+  transform-origin:50% 50%;will-change:transform,opacity}
+.cut-guide{position:absolute;left:-.4em;right:-.4em;top:2.5625em;z-index:7;
+  border-top:max(1px,.11em) dashed rgba(255,255,255,.92);
+  filter:drop-shadow(0 1px 1px rgba(36,24,56,.65));pointer-events:none}
+.cut-slit{position:absolute;left:0;top:2.48em;width:100%;height:max(3px,.34em);z-index:8;border-radius:999px;
+  background:linear-gradient(180deg,#fff 0 1px,#241838 1px calc(100% - 1px),rgba(255,255,255,.92) calc(100% - 1px));
+  box-shadow:0 1px .3em rgba(36,24,56,.45);opacity:0;transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.cut-slash{position:absolute;left:-13%;top:2.46em;width:126%;height:max(3px,.3em);z-index:10;border-radius:999px;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.75) 10%,#fff 38%,#fff 72%,var(--c3) 90%,transparent 100%);
+  box-shadow:0 0 .35em #fff,0 0 .85em var(--c3),0 max(1px,.08em) .45em rgba(36,24,56,.38),0 0 1.5em rgba(255,255,255,.9);
+  opacity:0;transform:scaleX(0) rotate(-2deg);transform-origin:0 50%;pointer-events:none;will-change:transform,opacity}
+.cut-slash::after{content:"";position:absolute;right:-.2em;top:50%;width:1.5em;height:.72em;border-radius:50%;
+  background:radial-gradient(ellipse,#fff 0 18%,var(--c3) 42%,transparent 72%);transform:translateY(-50%)}
+.cut-flash{position:absolute;left:50%;top:.6em;width:15em;height:5em;z-index:9;border-radius:50%;opacity:0;
+  background:radial-gradient(ellipse,rgba(255,255,255,.98) 0%,rgba(255,255,255,.55) 38%,transparent 72%);
+  transform:translateX(-50%) scale(.55,.35);pointer-events:none}
+.cut-mouth{position:absolute;left:.56em;right:.56em;top:2.18em;height:1.06em;z-index:5;border-radius:50%;opacity:0;
   background:radial-gradient(ellipse at center,#171024 0 48%,#3a285c 72%,rgba(255,255,255,.92) 100%);
-  box-shadow:0 2px 0 rgba(255,255,255,.75),0 7px 13px rgba(36,24,56,.28);transform:scaleY(.12)}
-.cut-glow{position:absolute;left:50%;top:-18px;width:224px;height:112px;z-index:1;border-radius:50%;opacity:0;
+  box-shadow:0 max(1px,.125em) 0 rgba(255,255,255,.75),0 .44em .8em rgba(36,24,56,.28);transform:scaleY(.12)}
+.cut-glow{position:absolute;left:50%;top:-1.1em;width:14em;height:7em;z-index:1;border-radius:50%;opacity:0;
   background:radial-gradient(ellipse,rgba(255,255,255,.98) 0%,var(--c3) 34%,transparent 72%);
-  transform:translateX(-50%) scale(.55);filter:blur(5px);pointer-events:none}
+  transform:translateX(-50%) scale(.55);filter:blur(.3em);pointer-events:none}
 .cut-cards{position:absolute;inset:0;z-index:2;pointer-events:none}
-.cut-card{--dx:0px;--rot:0deg;--rise:-104px;position:absolute;left:50%;top:42px;opacity:0;
-  background:#fff;box-shadow:0 18px 34px rgba(73,45,130,.30)}
-.cut-card-song{width:158px;height:158px;padding:8px;border-radius:18px;--rise:-118px;--rot:2deg;color:#fff;
+.cut-card{--dx:0px;--rot:0deg;--rise:-5.3em;position:absolute;left:50%;top:2.625em;opacity:0;
+  background:#fff;box-shadow:0 1.1em 2.1em rgba(73,45,130,.30);will-change:transform,opacity}
+.cut-card .mini-disc{width:3.25em;height:3.25em;flex:none}
+.cut-card-song{width:9.875em;height:9.875em;padding:.5em;border-radius:1.125em;--rise:-7.375em;--rot:2deg;color:#fff;
   background:linear-gradient(115deg,rgba(255,255,255,.5),transparent 35%,rgba(255,255,255,.25) 55%,transparent 72%),
-    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 8px,transparent 8px 18px),
+    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 .5em,transparent .5em 1.125em),
     linear-gradient(155deg,var(--c1),var(--c2) 75%);
-  box-shadow:inset 0 0 0 6px #fff,0 18px 34px rgba(73,45,130,.30);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
-.cut-card-song b{font-size:10px;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.28)}
-.cut-card-song img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);display:block;
-  object-fit:cover;border-radius:12px;background:#eee5f5;opacity:0;transition:opacity .18s ease}
+  box-shadow:inset 0 0 0 .375em #fff,0 1.1em 2.1em rgba(73,45,130,.30);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.625em;text-align:center}
+.cut-card-song b,.cut-card-back b{font-size:.625em;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.28)}
+.cut-card-song img{position:absolute;inset:.5em;width:calc(100% - 1em);height:calc(100% - 1em);display:block;
+  object-fit:cover;border-radius:.75em;background:#eee5f5;opacity:0;transition:opacity .18s ease}
 .cut-card-song img.loaded{opacity:1}
-.cut-card-back{width:108px;height:134px;border-radius:16px;color:#fff;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;
+.cut-card-back{width:7em;height:8.6em;border-radius:1em;color:#fff;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;text-align:center;padding:.7em;
   background:linear-gradient(115deg,rgba(255,255,255,.5),transparent 35%,rgba(255,255,255,.25) 55%,transparent 72%),
-    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 8px,transparent 8px 18px),
+    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 .5em,transparent .5em 1.125em),
     linear-gradient(155deg,var(--c1),var(--c2) 75%);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 18px 34px rgba(73,45,130,.28)}
-.cut-card-back b{font-size:10px;letter-spacing:.12em;text-shadow:0 1px 3px rgba(0,0,0,.28)}
-.cut-count{position:absolute;right:-14px;top:58px;z-index:11;background:var(--ink);color:#fff;border:3px solid #fff;
-  border-radius:999px;padding:7px 12px;font-size:13px;font-weight:900;letter-spacing:.06em;
-  box-shadow:0 8px 18px rgba(43,33,64,.25)}
+  box-shadow:inset 0 0 0 max(1px,.125em) rgba(255,255,255,.55),0 1.1em 2.1em rgba(73,45,130,.28)}
+.cut-sparks{position:absolute;inset:0;z-index:11;pointer-events:none}
+.cut-sparks i{position:absolute;left:var(--sx);top:2.55em;width:max(2px,.17em);height:max(6px,.58em);
+  border-radius:999px;background:var(--c3);box-shadow:0 0 .3em rgba(255,255,255,.95);opacity:0}
+.cut-sparks i:nth-child(even){background:#fff}
 #cutConfetti{z-index:12}
-#cutConfetti i{top:112px}
+#cutConfetti i{top:34%}
 .cut-skip{position:relative;z-index:13;border:2px solid rgba(43,33,64,.16);background:#fff;color:var(--ink);
   border-radius:999px;padding:12px 30px;min-width:150px;font-size:15px;font-weight:900;
   box-shadow:0 10px 24px rgba(73,45,130,.16)}
 .cut-skip:active{transform:translateY(1px)}
 .cut-hint{margin:9px 0 0;color:var(--muted);font-size:11.5px;font-weight:700}
-.cut-overlay.playing .cut-pack{animation:cutPack 1.55s cubic-bezier(.2,.8,.3,1) both}
-.cut-overlay.playing .cut-slit{animation:cutSlit 1.55s linear both}
-.cut-overlay.playing .cut-guide{animation:cutGuide 1.55s linear both}
-.cut-overlay.playing .cut-scissors{animation:cutScissors 1.55s cubic-bezier(.35,.05,.35,1) both}
-.cut-overlay.playing .cut-scissors svg{animation:cutSnip .13s ease-in-out 6 alternate}
-.cut-overlay.playing .cut-top{animation:cutTop 1.55s cubic-bezier(.2,.75,.3,1) both}
-.cut-overlay.playing .cut-mouth{animation:cutMouth 1.55s ease-out both}
-.cut-overlay.playing .cut-glow{animation:cutGlow 1.55s ease-out both}
-.cut-overlay.playing .cut-card{animation:cutCard 1.55s cubic-bezier(.16,1.05,.3,1) both}
-.cut-overlay.playing #cutConfetti i{animation:burst .72s .9s ease-out forwards}
-@keyframes cutPack{0%{transform:translateY(10px) scale(.97) rotate(0)}7%{transform:translateY(0) scale(1) rotate(0)}
-  18%{transform:translateX(-2px) rotate(-.55deg)}30%{transform:translateX(2px) rotate(.55deg)}
-  42%{transform:translateX(-2px) rotate(-.4deg)}50%{transform:translateY(3px) rotate(0)}
-  61%{transform:translateY(-3px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
-@keyframes cutSlit{0%,7%{transform:scaleX(0);opacity:1}48%{transform:scaleX(1);opacity:1}
-  55%,100%{transform:scaleX(1);opacity:0}}
-@keyframes cutGuide{0%,48%{opacity:1}56%,100%{opacity:0}}
-@keyframes cutScissors{0%,7%{transform:translate(0,0) rotate(-2deg);opacity:1}
-  48%{transform:translate(224px,0) rotate(2deg);opacity:1}
-  58%{transform:translate(252px,-22px) rotate(14deg);opacity:0}100%{transform:translate(252px,-22px);opacity:0}}
-@keyframes cutSnip{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
-@keyframes cutTop{0%,47%{transform:translate(0,0) rotate(0);opacity:1}
-  54%{transform:translate(5px,-13px) rotate(3deg);opacity:1}
-  69%{transform:translate(42px,-58px) rotate(17deg);opacity:1}
-  86%{transform:translate(76px,-38px) rotate(31deg);opacity:.96}
-  100%{transform:translate(98px,10px) rotate(43deg);opacity:0}}
-@keyframes cutMouth{0%,48%{opacity:0;transform:scaleY(.12)}58%{opacity:1;transform:scaleY(1.12)}
-  70%,100%{opacity:1;transform:scaleY(1)}}
-@keyframes cutGlow{0%,49%{opacity:0;transform:translateX(-50%) scale(.55)}
-  63%{opacity:.95;transform:translateX(-50%) scale(1.08)}100%{opacity:.42;transform:translateX(-50%) scale(1)}}
-@keyframes cutCard{0%,52%{opacity:0;transform:translate(calc(-50% + 0px),36px) scale(.9) rotate(0)}
-  59%{opacity:1}
-  84%{opacity:1;transform:translate(calc(-50% + var(--dx)),var(--rise)) scale(1.035) rotate(var(--rot))}
-  100%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(var(--rise) + 8px)) scale(1) rotate(var(--rot))}}
+/* ため -> 一瞬の斬撃 -> 反動。クラスはJSが1パックずつ付ける */
+.cut-pack.is-charging{animation:cutCharge .16s ease-out both}
+.cut-pack.is-cut{animation:cutRecoil .58s cubic-bezier(.16,1.15,.3,1) both}
+.cut-pack.is-cut .cut-slash{animation:cutSlash .44s cubic-bezier(.12,.8,.25,1) both}
+.cut-pack.is-cut .cut-flash{animation:cutFlash .38s ease-out both}
+.cut-pack.is-cut .cut-slit{animation:cutSlit .62s ease-out both}
+.cut-pack.is-cut .cut-guide{animation:cutGuide .2s ease-out both}
+.cut-pack.is-cut .cut-top{animation:cutTop .74s cubic-bezier(.16,.8,.3,1) .055s both}
+.cut-pack.is-cut .cut-mouth{animation:cutMouth .38s ease-out .075s both}
+.cut-pack.is-cut .cut-glow{animation:cutGlow .78s ease-out .07s both}
+.cut-pack.is-cut .cut-card{animation:cutCard .7s cubic-bezier(.16,1.08,.3,1) .105s both}
+.cut-pack.is-cut .cut-sparks i{animation:cutSpark .58s cubic-bezier(.12,.75,.3,1) .035s both}
+.cut-overlay.slash-final #cutConfetti i{animation:burst .78s .12s ease-out forwards}
+@keyframes cutPackIn{0%{opacity:0;transform:translateY(18px) scale(.94)}
+  70%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cutCharge{0%{transform:translateY(0) scale(1) rotate(0)}
+  100%{transform:translateY(.2em) scale(.972,.962) rotate(-.7deg)}}
+@keyframes cutRecoil{0%{transform:translateY(.2em) scale(.972,.962) rotate(-.7deg)}
+  18%{transform:translateY(-.28em) scale(1.028,1.018) rotate(.8deg)}
+  42%{transform:translateY(.1em) scale(.994) rotate(-.25deg)}
+  68%{transform:translateY(-.06em) scale(1.006) rotate(.12deg)}
+  100%{transform:translateY(0) scale(1) rotate(0)}}
+@keyframes cutSlash{0%{opacity:0;transform:scaleX(0) rotate(-2deg)}
+  8%{opacity:1}
+  24%{opacity:1;transform:scaleX(1) rotate(-1.2deg)}
+  52%{opacity:.96;transform:scaleX(1) translateX(.25em) rotate(-1.2deg)}
+  100%{opacity:0;transform:scaleX(1) translateX(.8em) rotate(-1.2deg)}}
+@keyframes cutFlash{0%{opacity:0;transform:translateX(-50%) scale(.45,.28)}
+  22%{opacity:.95;transform:translateX(-50%) scale(1.08,.72)}
+  100%{opacity:0;transform:translateX(-50%) scale(1.22,.9)}}
+@keyframes cutSlit{0%{opacity:0;transform:scaleX(0)}18%{opacity:1;transform:scaleX(1)}
+  68%{opacity:1;transform:scaleX(1)}100%{opacity:.5;transform:scaleX(1)}}
+@keyframes cutGuide{0%{opacity:1}100%{opacity:0}}
+@keyframes cutTop{0%{transform:translate(0,0) rotate(0);opacity:1}
+  18%{transform:translate(.4em,-1.15em) rotate(4deg);opacity:1}
+  55%{transform:translate(2.9em,-3.7em) rotate(19deg);opacity:1}
+  82%{transform:translate(4.9em,-2.3em) rotate(35deg);opacity:.96}
+  100%{transform:translate(6.3em,.5em) rotate(47deg);opacity:0}}
+@keyframes cutMouth{0%{opacity:0;transform:scaleY(.12)}55%{opacity:1;transform:scaleY(1.14)}
+  100%{opacity:1;transform:scaleY(1)}}
+@keyframes cutGlow{0%{opacity:0;transform:translateX(-50%) scale(.55)}
+  38%{opacity:.95;transform:translateX(-50%) scale(1.1)}100%{opacity:.4;transform:translateX(-50%) scale(1)}}
+@keyframes cutCard{0%{opacity:0;transform:translate(-50%,2.2em) scale(.9) rotate(0)}
+  18%{opacity:1}
+  76%{opacity:1;transform:translate(calc(-50% + var(--dx)),var(--rise)) scale(1.04) rotate(var(--rot))}
+  100%{opacity:1;transform:translate(calc(-50% + var(--dx)),calc(var(--rise) + .38em)) scale(1) rotate(var(--rot))}}
+@keyframes cutSpark{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.6)}
+  16%{opacity:1}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+@media(min-width:760px){
+  .cut-scene{width:min(100%,700px)}
+  .cut-stage.count-5{height:520px}.cut-stage.count-10{height:560px}
+  .cut-stage.count-5 .cut-pack{font-size:9px}
+  .cut-stage.count-10 .cut-pack{font-size:7.6px}
+  .cut-stage.count-5 .cut-row{gap:14px}.cut-stage.count-10 .cut-row{gap:12px}
+}
 @media(max-height:700px){
-  .cut-stage{height:392px}.cut-pack{transform-origin:50% 100%}
+  .cut-stage{height:392px}.cut-stage.count-5{height:410px}.cut-stage.count-10{height:440px}
+  .cut-stage.count-5 .cut-pack{font-size:6.9px}.cut-stage.count-10 .cut-pack{font-size:5.2px}
   .cut-status{font-size:15px}.cut-hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){
@@ -339,6 +394,8 @@ body.cut-active{overflow:hidden}
           <div class="confetti" id="confetti"></div>
         </div>
         <p class="hint">パックは左右にドラッグ／スワイプで回せます</p>
+        <div class="sound-row"><span>開封の効果音</span>
+          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">♪ ON</button></div>
         <div class="actions">
           <button class="primary" id="openBtn">1パック開ける</button>
           <div class="row">
@@ -452,8 +509,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentPack=PACKS[0], currentSong=null, lastSongId=null, angle=0, opening=false;
 let multiSongs=[], multiCount=5, multiTimers=[], resultFrom='single', multiRun=0;
-const CUT_MS=1550;
-let cutRun=0, cutTimer=null, cutActions=null;
+const CUT_TIMINGS={1:{first:430,interval:0,total:1320},
+  5:{first:460,interval:500,total:3300},
+  10:{first:430,interval:400,total:4920}};
+const CUT_MS=CUT_TIMINGS[1].total;
+let cutRun=0, cutTimers=[], cutActions=null;
 
 function poolFor(pack){
   if(!pack.groups) return SONGS;
@@ -525,35 +585,105 @@ function setOpeningUI(on){
   ['openBtn','open5Btn','open10Btn','againMultiBtn','nextBtn'].forEach(id=>{const b=$(id);if(b)b.disabled=on});
   $('openBtn').textContent=on?'開封中…':'1パック開ける';
 }
-function scissorsSvg(){
-  return `<svg viewBox="0 0 70 54" aria-hidden="true" focusable="false">
-    <path d="M29 27 L67 15 L63 24 L31 29 Z" fill="#eef1f7" stroke="#697086" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M29 27 L67 39 L63 30 L31 25 Z" fill="#d9deea" stroke="#697086" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M30 25 L15 12 M30 29 L15 42" fill="none" stroke="#4a3a6d" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="10" cy="10" r="8" fill="rgba(255,255,255,.72)" stroke="#4a3a6d" stroke-width="4"/>
-    <circle cx="10" cy="44" r="8" fill="rgba(255,255,255,.72)" stroke="#4a3a6d" stroke-width="4"/>
-    <circle cx="30" cy="27" r="3.6" fill="#ffc531" stroke="#697086" stroke-width="1.2"/>
-  </svg>`;
+/* 効果音（外部素材なし・Web Audio APIで合成） */
+const SOUND_KEY='dd-song-pack-sound-v1';
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem(SOUND_KEY)!=='off'}catch(e){}
+let audioCtx=null, noiseBuffer=null, soundLog=[];
+const activeSoundSources=new Set();
+function updateSoundToggle(){
+  const b=$('soundToggle');if(!b)return;
+  b.textContent=soundEnabled?'♪ ON':'♪ OFF';
+  b.setAttribute('aria-pressed',String(soundEnabled));
+  b.setAttribute('aria-label','開封の効果音を'+(soundEnabled?'オフ':'オン')+'にする');
 }
-function renderCutScene(count,songs){
+function setSoundEnabled(on){
+  soundEnabled=!!on;
+  try{localStorage.setItem(SOUND_KEY,soundEnabled?'on':'off')}catch(e){}
+  if(!soundEnabled)stopActiveSounds();
+  updateSoundToggle();
+}
+function primeAudio(){
+  if(!soundEnabled)return null;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==='suspended'){
+      const r=audioCtx.resume();
+      if(r&&r.catch)r.catch(()=>{});
+    }
+    if(!noiseBuffer){
+      noiseBuffer=audioCtx.createBuffer(1,Math.ceil(audioCtx.sampleRate*.32),audioCtx.sampleRate);
+      const d=noiseBuffer.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }
+    return audioCtx;
+  }catch(e){return null}
+}
+function stopActiveSounds(){
+  activeSoundSources.forEach(src=>{try{src.stop()}catch(e){}});
+  activeSoundSources.clear();
+}
+function trackSoundSource(src){
+  activeSoundSources.add(src);
+  src.onended=()=>activeSoundSources.delete(src);
+}
+function playSlashSound(index=0){
+  if(!soundEnabled)return false;
+  const ctx=primeAudio();
+  if(!ctx||!noiseBuffer)return false;
+  try{
+    const t=ctx.currentTime+.004;
+    const pitch=Math.pow(2,index/18); /* 連開封では少しずつ高く */
+    /* シュッ: フィルターを通したホワイトノイズを一気にスイープ */
+    const noise=ctx.createBufferSource();noise.buffer=noiseBuffer;
+    const high=ctx.createBiquadFilter();high.type='highpass';high.frequency.value=650;
+    const band=ctx.createBiquadFilter();band.type='bandpass';band.Q.value=.78;
+    band.frequency.setValueAtTime(1150*pitch,t);
+    band.frequency.exponentialRampToValueAtTime(Math.min(8200,7200*pitch),t+.072);
+    band.frequency.exponentialRampToValueAtTime(1700*pitch,t+.19);
+    const ng=ctx.createGain();
+    ng.gain.setValueAtTime(.0001,t);
+    ng.gain.exponentialRampToValueAtTime(.17,t+.014);
+    ng.gain.exponentialRampToValueAtTime(.105,t+.075);
+    ng.gain.exponentialRampToValueAtTime(.0001,t+.205);
+    noise.connect(high);high.connect(band);band.connect(ng);ng.connect(ctx.destination);
+    trackSoundSource(noise);noise.start(t);noise.stop(t+.23);
+    /* 小さなキラッ */
+    const osc=ctx.createOscillator();osc.type='sine';
+    osc.frequency.setValueAtTime(1560*pitch,t+.045);
+    osc.frequency.exponentialRampToValueAtTime(2340*pitch,t+.13);
+    const og=ctx.createGain();
+    og.gain.setValueAtTime(.0001,t+.045);
+    og.gain.exponentialRampToValueAtTime(.026,t+.065);
+    og.gain.exponentialRampToValueAtTime(.0001,t+.19);
+    osc.connect(og);og.connect(ctx.destination);
+    trackSoundSource(osc);osc.start(t+.045);osc.stop(t+.21);
+    soundLog.push({type:'slash',index,pitch:Number(pitch.toFixed(4)),at:Math.round(performance.now())});
+    return true;
+  }catch(e){return false}
+}
+function cutSparks(){
+  const sparks=[[8,-2.4,-2.8,-55],[22,-1.5,-3.6,-28],[37,-.5,-3.1,-10],[50,.3,-4,8],
+    [64,1.2,-3.3,24],[79,2.1,-3.7,42],[92,2.8,-2.6,62]];
+  return '<div class="cut-sparks" aria-hidden="true">'+sparks.map(([sx,x,y,r])=>
+    `<i style="--sx:${sx}%;--x:${x}em;--y:${y}em;--r:${r}deg"></i>`).join('')+'</div>';
+}
+function cutPackHtml(count,song,index){
   const p=currentPack;
-  setColors(document.documentElement,p);
-  $('cutEyebrow').textContent=count===1?'1 PACK OPENING…':count+' SONGS OPENING…';
-  $('cutStatus').textContent=count===1?'パックを開けています':count+'連のパックを開けています';
-  const cards=count===1
-    ? `<div class="cut-card cut-card-song"><div class="mini-disc"></div><b>DD SONG<br>PACK</b><img src="${esc(songs[0].artwork)}" alt=""></div>`
-    : [[-60,-10,-90],[0,0,-108],[60,10,-90]].map(([dx,rot,rise])=>
-        `<div class="cut-card cut-card-back" style="--dx:${dx}px;--rot:${rot}deg;--rise:${rise}px">
-           <div class="mini-disc"></div><b>DD SONG<br>PACK</b></div>`).join('');
-  $('cutStage').innerHTML=`
-    <div class="cut-pack">
+  const card=count===1
+    ? `<div class="cut-card cut-card-song"><div class="mini-disc"></div><b>DD SONG<br>PACK</b><img src="${esc(song.artwork)}" alt=""></div>`
+    : `<div class="cut-card cut-card-back"><div class="mini-disc"></div><b>DD SONG<br>PACK</b></div>`;
+  return `<div class="cut-pack-slot" style="--enter-delay:${index*22}ms;z-index:${10+index}">
+    <div class="cut-pack" data-cut-index="${index}" aria-label="${index+1}パック目">
       <div class="cut-glow"></div>
-      <div class="cut-cards">${cards}</div>
+      <div class="cut-cards">${card}</div>
       <div class="cut-body">
         <div class="stars"><span>★</span><span>★</span></div>
         <div class="cut-body-inner"><span class="badge">DD SONG PACK</span><div class="disc"></div>
           <div class="pack-title ${p.short.length>12?'long':''}">${esc(p.short)}</div>
-          <div class="pack-sub">${count===1?'RANDOM 1 SONG':'RANDOM '+count+' SONGS'}</div>
+          <div class="pack-sub">RANDOM 1 SONG</div>
         </div>
         <div class="seal bottom"></div>
       </div>
@@ -561,11 +691,29 @@ function renderCutScene(count,songs){
       <div class="cut-top"></div>
       <div class="cut-guide"></div>
       <div class="cut-slit"></div>
-      <div class="cut-scissors">${scissorsSvg()}</div>
-      ${count>1?`<div class="cut-count">×${count}</div>`:''}
+      <div class="cut-flash"></div>
+      <div class="cut-slash"></div>
+      ${cutSparks()}
     </div>
-    <div class="confetti" id="cutConfetti"></div>`;
-  const img=$('cutStage').querySelector('.cut-card-song img');
+  </div>`;
+}
+function renderCutScene(count,songs){
+  const p=currentPack;
+  setColors(document.documentElement,p);
+  const displayName=p.id==='all'?p.name:p.name+' パック';
+  $('cutEyebrow').textContent=count===1?'1 PACK OPENING…':count+' PACKS OPENING…';
+  $('cutStatus').textContent=count===1?displayName+'を開けています':displayName+' ×'+count+'、開封！';
+  const rowSizes=count===1?[1]:count===5?[2,3]:[3,4,3];
+  let index=0;
+  const rows=rowSizes.map(size=>{
+    let packs='';
+    for(let i=0;i<size;i++,index++)packs+=cutPackHtml(count,songs[index],index);
+    return `<div class="cut-row">${packs}</div>`;
+  }).join('');
+  const stage=$('cutStage');
+  stage.className='cut-stage count-'+count;
+  stage.innerHTML=`<div class="cut-rows">${rows}</div><div class="confetti" id="cutConfetti"></div>`;
+  const img=stage.querySelector('.cut-card-song img');
   if(img){
     img.onload=()=>img.classList.add('loaded');
     img.onerror=e=>{e.target.onerror=null;e.target.src=songs[0].artworkSmall};
@@ -573,39 +721,58 @@ function renderCutScene(count,songs){
   }
   makeConfetti($('cutConfetti'));
 }
+function clearCutTimers(){cutTimers.forEach(clearTimeout);cutTimers=[]}
 function finishCut(skipped,run){
   if(run!==undefined&&run!==cutRun)return;
   if(!cutActions)return;
   const actions=cutActions;
   cutActions=null;cutRun++;
-  if(cutTimer){clearTimeout(cutTimer);cutTimer=null}
+  clearCutTimers();
+  if(skipped)stopActiveSounds();
   const overlay=$('cutOverlay');
-  overlay.classList.remove('playing');overlay.classList.add('hidden');
+  overlay.classList.remove('playing','slash-final');overlay.classList.add('hidden');
   document.body.classList.remove('cut-active');
   opening=false;setOpeningUI(false);
   (skipped?actions.onSkip:actions.onDone)();
 }
 function skipCut(){finishCut(true)}
 function startCut(count,songs,onDone,onSkip){
-  opening=true;setOpeningUI(true);
+  opening=true;setOpeningUI(true);soundLog=[];
   if(reducedMotion()){
     opening=false;setOpeningUI(false);onSkip();return;
   }
   const run=++cutRun;
+  const timing=CUT_TIMINGS[count]||CUT_TIMINGS[1];
   cutActions={onDone,onSkip};
   renderCutScene(count,songs);
   const overlay=$('cutOverlay');
-  overlay.classList.remove('hidden','playing');
+  overlay.classList.remove('hidden','playing','slash-final');
   document.body.classList.add('cut-active');
   void overlay.offsetWidth;
   overlay.classList.add('playing');
-  cutTimer=setTimeout(()=>finishCut(false,run),CUT_MS);
+  const packs=[...overlay.querySelectorAll('.cut-pack')];
+  packs.forEach((pack,i)=>{
+    const at=timing.first+i*timing.interval;
+    cutTimers.push(setTimeout(()=>{
+      if(run!==cutRun||!cutActions)return;
+      pack.classList.add('is-charging');
+    },Math.max(0,at-160)));
+    cutTimers.push(setTimeout(()=>{
+      if(run!==cutRun||!cutActions)return;
+      pack.classList.remove('is-charging');
+      pack.classList.add('is-cut');
+      playSlashSound(i);
+      $('cutStatus').textContent=count===1?'シュッ！':(i+1)+'パック目、シュッ！';
+      if(i===packs.length-1)overlay.classList.add('slash-final');
+    },at));
+  });
+  cutTimers.push(setTimeout(()=>finishCut(false,run),timing.total));
 }
 $('cutOverlay').addEventListener('click',()=>skipCut());
 $('cutSkipBtn').addEventListener('click',e=>{e.stopPropagation();skipCut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cutActions)skipCut()});
 function openPack(){
-  if(opening)return;opening=true;
+  if(opening)return;primeAudio();opening=true;
   clearMultiTimers();multiRun++;
   angle=Math.round(angle/360)*360;applyAngle();
   setColors(document.documentElement,currentPack);
@@ -680,7 +847,7 @@ function startMultiReveal(){
   const c=$('multiConfetti');c.classList.remove('play');makeConfetti(c);
   void c.offsetWidth;c.classList.add('play');
   clearMultiTimers();
-  const run=++multiRun, step=n===5?220:150;
+  const run=++multiRun, step=n===5?115:78;
   const imgs=[...grid.querySelectorAll('img')];
   Promise.race([
     Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(r=>{img.addEventListener('load',r);img.addEventListener('error',r)}))),
@@ -692,12 +859,12 @@ function startMultiReveal(){
         if(run!==multiRun)return;
         card.classList.add('revealed');card.disabled=false;
         if(i===n-1)$('skipBtn').classList.add('hidden');
-      },150+i*step));
+      },60+i*step));
     });
   });
 }
 function openMulti(n){
-  if(opening)return;opening=true;
+  if(opening)return;primeAudio();opening=true;
   prepareMulti(n);
   startCut(n,multiSongs,
     ()=>startMultiReveal(),
@@ -742,6 +909,8 @@ function renderCollection(){
     list.appendChild(d);
   });
 }
+$('soundToggle').onclick=()=>{setSoundEnabled(!soundEnabled);if(soundEnabled)primeAudio()};
+updateSoundToggle();
 $('openBtn').onclick=openPack;
 $('open5Btn').onclick=()=>openMulti(5);
 $('open10Btn').onclick=()=>openMulti(10);
@@ -768,7 +937,9 @@ if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult
 if(q.get('view')==='packs')show('packs');
 if(q.get('view')==='collection'){renderCollection();show('collection')}
 if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
-window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,renderResult,renderCollection,loadCollection,selectPack,show,
+window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,CUT_TIMINGS,
+  setSoundEnabled,soundLog:()=>soundLog.slice(),soundEnabled:()=>soundEnabled,holdCut:()=>clearCutTimers(),
+  renderResult,renderCollection,loadCollection,selectPack,show,
   state:()=>({multiSongs,multiCount,currentPack,currentSong,lastSongId,resultFrom,opening,cutActive:!!cutActions})};
 </script>
 </body>
