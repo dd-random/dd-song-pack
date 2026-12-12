@@ -578,7 +578,7 @@ body.cut-active{overflow:hidden}
 <script src="songs.js"></script>
 <script>
 const DATA=window.DD_SONG_DATA, SONGS=DATA.songs;
-const PACKS=[
+const ALL_PACKS=[
  {id:'all',name:'全部入りパック',short:'ALL SONGS',groups:null,c1:'#ff5d8f',c2:'#7c5cff',c3:'#ffc531',note:'収録している全グループの楽曲からランダムに一曲。'},
  {id:'mesemoa',name:'MeseMoa.',short:'MeseMoa.',groups:['mesemoa','musumen'],c1:'#ffa51f',c2:'#f26d21',c3:'#ffe066',note:'むすめん。の楽曲も一緒に入っています。'},
  {id:'pandadragon',name:'パンダドラゴン',short:'パンダドラゴン',groups:['pandadragon'],c1:'#2fbf71',c2:'#0b7a4b',c3:'#ffe066',note:'パンダドラゴンの楽曲だけのパック。'},
@@ -588,8 +588,10 @@ const PACKS=[
  {id:'ramune',name:'ラムネ商店街',short:'ラムネ商店街',groups:['ramune'],c1:'#4dd0e1',c2:'#1c8fc4',c3:'#ff7aa2',note:'ラムネ商店街の楽曲だけのパック。'},
  {id:'milky',name:'Milky Monster',short:'Milky Monster',groups:['milky'],c1:'#ff8fab',c2:'#e7548c',c3:'#fff0f6',note:'Milky Monsterの楽曲だけのパック。'},
  {id:'chocobomb',name:'*ChocoLate Bomb!!',short:'*ChocoLate Bomb!!',groups:['chocobomb'],c1:'#a0522d',c2:'#5c2e1f',c3:'#ffb3c6',note:'*ChocoLate Bomb!!の楽曲だけのパック。'},
- {id:'musumen',name:'むすめん。',short:'むすめん。',groups:['musumen'],c1:'#f06595',c2:'#862e9c',c3:'#ffe066',note:'むすめん。名義の楽曲だけのパック。'}
+ {id:'musumen',hidden:true,name:'むすめん。',short:'むすめん。',groups:['musumen'],c1:'#f06595',c2:'#862e9c',c3:'#ffe066',note:'むすめん。名義の楽曲だけのパック。'}
 ];
+/* hidden:true の単独パックだけを一旦非表示にする。曲データは残るため、戻すときは hidden:true を外すだけ。 */
+const PACKS=ALL_PACKS.filter(p=>!p.hidden);
 const GROUP_NAMES={mesemoa:'MeseMoa.',pandadragon:'パンダドラゴン',relit:'ReLIT',wannyan:'わんちゃんわんわんねこにゃんにゃん','7chronicle':'ナナクロニクル',ramune:'ラムネ商店街',milky:'Milky Monster',chocobomb:'*ChocoLate Bomb!!',musumen:'むすめん。'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -675,12 +677,12 @@ function renderPack(){
 function applyAngle(){$('pack3d').style.transform=`rotateY(${angle}deg)`;
   $('pack3d').style.setProperty('--sheen',(Math.sin(angle*Math.PI/180)*-20)+'%');
   $('flipBtn').textContent=((Math.round(angle/180)%2+2)%2)?'表面を見る':'裏面を見る';}
-function selectPack(p){currentPack=p;renderPack();show('home')}
+function selectPack(p){if(!p||p.hidden){show('packs');return}currentPack=p;renderPack();show('home')}
 
 function renderPackGrid(){
   $('packGrid').innerHTML='';
   PACKS.forEach(p=>{
-    const b=document.createElement('button');b.className='mini';setColors(b,p);
+    const b=document.createElement('button');b.className='mini';b.dataset.packId=p.id;setColors(b,p);
     b.innerHTML=`<div class="mini-pack">${packArt(p,poolFor(p).length)}</div>
       <div class="name">${esc(p.id==='all'?p.name:p.name+' パック')}</div><div class="num">${poolFor(p).length}曲入り</div>`;
     b.onclick=()=>selectPack(p);$('packGrid').appendChild(b);
@@ -904,7 +906,7 @@ function openPack(){
 function renderResult(song,from='single'){
   currentSong=song;resultFrom=from;
   $('nextBtn').textContent=from==='multi'?'結果一覧に戻る':'次のパックを開ける';
-  const pack=PACKS.find(p=>p.groups&&p.groups.length===1&&p.groups[0]===song.groups[0])||currentPack;
+  const pack=ALL_PACKS.find(p=>p.groups&&p.groups.length===1&&p.groups[0]===song.groups[0])||currentPack;
   setColors(document.documentElement,currentPack.id==='all'?pack:currentPack);
   $('resultJacket').src=song.artwork;
   $('resultJacket').onerror=e=>{e.target.onerror=null;e.target.src=song.artworkSmall};
@@ -1047,13 +1049,17 @@ $('logoBtn').onclick=()=>show('packs');
 
 renderPack();renderPackGrid();saveCollection(loadCollection());show('packs');
 const q=new URLSearchParams(location.search);
-if(q.get('pack')){const p=PACKS.find(x=>x.id===q.get('pack'));if(p)selectPack(p)}
-if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
-if(q.get('view')==='home')show('home');
-if(q.get('view')==='packs')show('packs');
-if(q.get('view')==='collection'){renderCollection();show('collection')}
-if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
-window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,CUT_TIMINGS,
+const requestedPack=q.get('pack')?ALL_PACKS.find(x=>x.id===q.get('pack')):null;
+const hiddenPackRequested=!!(requestedPack&&requestedPack.hidden);
+if(requestedPack)selectPack(requestedPack);
+if(!hiddenPackRequested){
+  if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
+  if(q.get('view')==='home')show('home');
+  if(q.get('view')==='packs')show('packs');
+  if(q.get('view')==='collection'){renderCollection();show('collection')}
+  if(['5','10'].includes(q.get('multi'))){openMulti(Number(q.get('multi')));if(q.get('skip')==='1')skipCut()}
+}
+window.__DD_TEST__={PACKS,ALL_PACKS,SONGS,poolFor,drawSong,drawSongs,openPack,openMulti,revealAllMulti,skipCut,CUT_MS,CUT_TIMINGS,
   setSoundEnabled,soundLog:()=>soundLog.slice(),soundEnabled:()=>soundEnabled,holdCut:()=>clearCutTimers(),
   artworkPreloads:()=>[...artworkPreloads.keys()],
   renderResult,renderCollection,loadCollection,selectPack,show,
