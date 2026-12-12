@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DD SONG PACK | 楽曲パック開封</title>
+<meta name="description" content="株式会社DDの楽曲から、パックを開けてランダムに一曲と出会う非公式ファンメイドサイト。">
+<style>
+:root{
+  --ink:#2b2140; --muted:#756a8c; --paper:#fff9f2; --card:#ffffff;
+  --pink:#ff5d8f; --violet:#7c5cff; --sky:#35b6e8; --sun:#ffc531;
+  --c1:#ff5d8f; --c2:#7c5cff; --c3:#ffc531;
+  --shadow:0 18px 45px rgba(73,45,130,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,197,49,.35) 0 90px,transparent 91px),
+    radial-gradient(circle at 92% 18%,rgba(53,182,232,.28) 0 120px,transparent 121px),
+    radial-gradient(circle at 85% 88%,rgba(255,93,143,.22) 0 100px,transparent 101px),
+    linear-gradient(160deg,#fff6ec 0%,#fdeef7 46%,#eaf4ff 100%);
+  min-height:100vh;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(124,92,255,.22) 1.5px,transparent 1.6px);
+  background-size:26px 26px;}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{position:relative;max-width:1080px;margin:0 auto;padding:0 18px calc(44px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+.logo{border:0;background:none;padding:0;text-align:left;color:var(--ink)}
+.logo{flex:none}.logo b{display:block;font-size:18px;letter-spacing:.05em;line-height:1.15;white-space:nowrap}
+.logo b span{color:var(--pink)}
+.logo small{display:block;margin-top:4px;font-size:8.5px;letter-spacing:.14em;white-space:nowrap;color:var(--muted);font-weight:700}
+nav{display:flex;gap:8px}
+nav button{border:2px solid rgba(43,33,64,.12);background:rgba(255,255,255,.82);border-radius:999px;
+  padding:8px 11px;font-size:12.5px;white-space:nowrap;font-weight:800;color:var(--ink)}
+nav button .count{background:var(--pink);color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px;font-size:11px}
+.hidden{display:none!important}
+.hero{text-align:center;padding:10px 0 2px}
+.eyebrow{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;
+  font-size:11px;font-weight:900;letter-spacing:.18em}
+h1{font-size:clamp(30px,8vw,54px);line-height:1.16;margin:12px 0 8px;letter-spacing:.01em}
+h1 .hl{color:var(--pink);text-decoration:underline wavy var(--sun) 4px;text-underline-offset:7px}
+.lead{color:var(--muted);font-size:15px;line-height:1.8;margin:0 auto;max-width:560px;font-weight:600}
+.stage-card{margin:16px auto 0;max-width:680px;background:rgba(255,255,255,.72);border:2px solid rgba(255,255,255,.9);
+  border-radius:34px;box-shadow:var(--shadow);padding:20px 18px 22px;backdrop-filter:blur(8px)}
+.pack-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.pack-name{font-weight:900;font-size:16px}
+.pack-count{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.stage{position:relative;height:386px;display:grid;place-items:center;perspective:1200px;overflow:visible}
+.stage::after{content:"";position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  width:220px;height:26px;border-radius:50%;background:rgba(73,45,130,.20);filter:blur(8px)}
+.pack3d{position:relative;width:224px;height:336px;transform-style:preserve-3d;z-index:3;
+  touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .55s cubic-bezier(.2,.8,.25,1)}
+.pack3d:active{cursor:grabbing}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;overflow:hidden;color:#fff;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,.35) 48%,rgba(255,255,255,0) 66%),
+    repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 10px,rgba(255,255,255,0) 10px 22px),
+    linear-gradient(155deg,var(--c1),var(--c2) 72%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),inset 0 -30px 50px rgba(0,0,0,.16),0 16px 30px rgba(73,45,130,.25)}
+.face.back{transform:rotateY(180deg)}
+.seal{position:absolute;left:0;right:0;height:30px;z-index:4;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 6px,rgba(0,0,0,.10) 6px 12px),linear-gradient(90deg,var(--c2),var(--c1));
+  border-bottom:2px dashed rgba(255,255,255,.75)}
+.seal.top{top:0;transform-origin:12% 100%}
+.seal.bottom{bottom:0;border-bottom:0;border-top:2px dashed rgba(255,255,255,.75)}
+.face-inner{position:absolute;inset:30px 0;padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.badge{background:#fff;color:var(--ink);font-size:10px;font-weight:900;letter-spacing:.16em;border-radius:999px;padding:6px 11px}
+.disc{width:112px;height:112px;border-radius:50%;margin:18px 0 12px;position:relative;flex:none;
+  background:repeating-radial-gradient(circle,#33254f 0 3px,#463468 3px 5px);
+  box-shadow:0 10px 22px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.35)}
+.disc::before{content:"";position:absolute;inset:31px;border-radius:50%;background:var(--c3)}
+.disc::after{content:"";position:absolute;inset:48px;border-radius:50%;background:#fff}
+.pack-title{font-size:24px;line-height:1.25;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.14);word-break:keep-all}
+.pack-title.long{font-size:18px}
+.pack-sub{margin-top:8px;font-size:10px;font-weight:900;letter-spacing:.24em;opacity:.92}
+.stars{position:absolute;inset:36px 10px auto;display:flex;justify-content:space-between;color:var(--c3);font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+.back h3{margin:8px 0 12px;font-size:19px}
+.back p{font-size:12.5px;line-height:1.8;font-weight:700;margin:0 0 12px}
+.back .note{background:rgba(255,255,255,.92);color:var(--ink);border-radius:14px;padding:12px;width:100%}
+.barcode{margin-top:auto;width:132px;height:38px;background:#fff;border-radius:5px;padding:6px 9px}
+.barcode i{display:block;height:100%;background:repeating-linear-gradient(90deg,#2b2140 0 2px,transparent 2px 5px,#2b2140 5px 9px,transparent 9px 12px,#2b2140 12px 13px,transparent 13px 17px)}
+.reveal-card{position:absolute;z-index:2;width:206px;aspect-ratio:1;border-radius:18px;overflow:hidden;
+  background:#fff;padding:8px;box-shadow:0 20px 40px rgba(73,45,130,.30);opacity:0;transform:translateY(46px) scale(.9) rotate(-2deg)}
+.reveal-card img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.confetti{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.confetti i{position:absolute;left:50%;top:42%;width:9px;height:14px;border-radius:3px;opacity:0}
+.stage.opening .pack3d{animation:shake .45s ease-in-out 2}
+.stage.opening .seal.top{transition:transform .7s .55s cubic-bezier(.2,.8,.3,1),opacity .7s .55s;
+  transform:translate(-34px,-42px) rotate(-24deg);opacity:.15}
+.stage.opening .reveal-card{z-index:4;animation:rise 1s .65s cubic-bezier(.16,1.2,.3,1) forwards}
+.stage.opening .confetti i{animation:burst .95s .72s ease-out forwards}
+@keyframes shake{0%,100%{margin-left:0}25%{margin-left:-7px}75%{margin-left:7px}}
+@keyframes rise{0%{opacity:0;transform:translateY(70px) scale(.86) rotate(-3deg)}
+  55%{opacity:1}100%{opacity:1;transform:translateY(-58px) scale(1.04) rotate(2deg)}}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.hint{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin:2px 0 14px}
+.actions{display:grid;gap:10px}
+.primary{border:0;border-radius:999px;padding:17px 22px;background:linear-gradient(90deg,var(--pink),var(--violet));
+  color:#fff;font-size:17px;font-weight:900;box-shadow:0 12px 26px rgba(255,93,143,.35)}
+.primary:disabled{opacity:.65;cursor:wait}
+.secondary{border:2px solid rgba(43,33,64,.14);background:#fff;border-radius:999px;padding:13px 8px;font-weight:900;color:var(--ink);font-size:14.5px;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section-head{text-align:center;padding:24px 0 18px}
+.section-head h2{font-size:30px;margin:0 0 8px}
+.section-head p{color:var(--muted);font-weight:700;font-size:14px;line-height:1.7;margin:0}
+.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.mini{border:0;background:rgba(255,255,255,.85);border-radius:24px;padding:16px 12px 14px;box-shadow:0 10px 28px rgba(73,45,130,.12);
+  text-align:center;color:var(--ink)}
+.mini-pack{height:178px;border-radius:13px;margin:0 auto 12px;max-width:128px;color:#fff;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 10px;
+  background:linear-gradient(115deg,rgba(255,255,255,.5),transparent 35%,rgba(255,255,255,.25) 55%,transparent 72%),
+  repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 8px,transparent 8px 18px),
+  linear-gradient(155deg,var(--c1),var(--c2) 75%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 10px 18px rgba(73,45,130,.2)}
+.mini-pack::before,.mini-pack::after{content:"";position:absolute;left:0;right:0;height:16px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 5px,rgba(0,0,0,.1) 5px 10px)}
+.mini-pack::before{top:0}.mini-pack::after{bottom:0}
+.mini-disc{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff 0 7px,var(--c3) 8px 16px,#33254f 17px)}
+.mini-pack b{font-size:14px;line-height:1.3}
+.mini-pack b.long{font-size:11px}
+.mini .name{font-weight:900;font-size:14px;line-height:1.45}
+.mini .num{color:var(--muted);font-size:12px;font-weight:800;margin-top:3px}
+.result{max-width:680px;margin:18px auto 0;background:rgba(255,255,255,.88);border-radius:34px;
+  box-shadow:var(--shadow);padding:18px}
+.jacket{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;display:block;background:#eee5f5;
+  box-shadow:0 16px 34px rgba(73,45,130,.22)}
+.result-body{padding:20px 4px 4px;text-align:center}
+.chip{display:inline-block;border-radius:999px;padding:6px 13px;color:#fff;font-size:12px;font-weight:900;
+  background:linear-gradient(90deg,var(--c1),var(--c2))}
+.song-title{font-size:clamp(24px,7vw,36px);line-height:1.3;margin:14px 0 6px}
+.artist{font-size:16px;font-weight:900;color:var(--muted)}
+.year{font-size:12px;font-weight:800;color:var(--muted);margin-top:5px}
+.player{margin:20px 0 8px}
+.player iframe{width:100%;height:172px;border:0;border-radius:16px;overflow:hidden;background:#f4f0fa}
+.apple-link{display:inline-block;font-size:13px;font-weight:900;color:var(--violet);margin:4px 0 18px}
+.save.saved{background:#ffe4ee;border-color:var(--pink);color:#d92d68}
+.collection-list{display:grid;gap:12px;max-width:680px;margin:0 auto}
+.item{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.9);border-radius:20px;padding:12px;
+  box-shadow:0 8px 22px rgba(73,45,130,.10);text-align:left}
+.item img{width:68px;height:68px;border-radius:12px;object-fit:cover;flex:none}
+.item .info{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;color:var(--ink)}
+.item b{display:block;font-size:15px;line-height:1.4}
+.item span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:3px}
+.item .del{border:0;background:#f2ecfa;width:38px;height:38px;border-radius:50%;font-size:17px;flex:none;color:var(--muted)}
+.empty{text-align:center;background:rgba(255,255,255,.8);border-radius:26px;padding:42px 22px;color:var(--muted);
+  font-weight:800;line-height:1.9;max-width:680px;margin:0 auto}
+footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;padding:38px 12px 0;font-weight:600}
+@media(min-width:760px){
+  .pack-grid{grid-template-columns:repeat(3,1fr)}
+  .stage{height:470px}.pack3d{width:262px;height:392px}
+  .result{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:880px;align-items:center}
+  .result-body{text-align:left;padding:8px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="logo" id="logoBtn" aria-label="トップへ">
+      <b>DD <span>SONG</span> PACK</b><small>UNOFFICIAL FAN MADE</small>
+    </button>
+    <nav>
+      <button id="navPacks">パック</button>
+      <button id="navCollection">コレクション<span class="count" id="collectionCount">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-home">
+      <div class="hero">
+        <span class="eyebrow">1 PACK = 1 SONG</span>
+        <h1>きょうの一曲、<br><span class="hl">パックから。</span></h1>
+        <p class="lead">株式会社DDの楽曲が入ったパックを開けると、ランダムに一曲。知ってる曲も、はじめましての曲も、その場で試聴できます。</p>
+      </div>
+      <div class="stage-card">
+        <div class="pack-meta"><span class="pack-name" id="currentPackName"></span><span class="pack-count" id="currentPackCount"></span></div>
+        <div class="stage" id="stage">
+          <div class="reveal-card" id="revealCard"><img id="revealImg" alt=""></div>
+          <div class="pack3d" id="pack3d" aria-label="ドラッグで回せる未開封パック"></div>
+          <div class="confetti" id="confetti"></div>
+        </div>
+        <p class="hint">パックは左右にドラッグ／スワイプで回せます</p>
+        <div class="actions">
+          <button class="primary" id="openBtn">パックを開ける</button>
+          <div class="row">
+            <button class="secondary" id="flipBtn">裏面を見る</button>
+            <button class="secondary" id="chooseBtn">パックを選ぶ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-packs" class="hidden">
+      <div class="section-head">
+        <h2>どのパックにする？</h2>
+        <p>全部入りから引くもよし、グループを決めて引くもよし。</p>
+      </div>
+      <div class="pack-grid" id="packGrid"></div>
+    </section>
+
+    <section id="view-result" class="hidden">
+      <div class="section-head" style="padding-bottom:4px">
+        <span class="eyebrow">YOU GOT A SONG!</span>
+      </div>
+      <article class="result">
+        <img class="jacket" id="resultJacket" alt="">
+        <div class="result-body">
+          <span class="chip" id="resultChip"></span>
+          <h2 class="song-title" id="resultTitle"></h2>
+          <div class="artist" id="resultArtist"></div>
+          <div class="year" id="resultYear"></div>
+          <div class="player" id="player"></div>
+          <a class="apple-link" id="appleLink" target="_blank" rel="noopener">Apple Musicで聴く ↗</a>
+          <div class="actions">
+            <button class="primary" id="nextBtn">次のパックを開ける</button>
+            <div class="row">
+              <button class="secondary save" id="saveBtn">♡ 保存する</button>
+              <button class="secondary" id="resultPacksBtn">パックを変える</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="view-collection" class="hidden">
+      <div class="section-head">
+        <h2>コレクション</h2>
+        <p>保存した曲はこの端末のブラウザに残ります。タップすると試聴できます。</p>
+      </div>
+      <div id="collectionArea"></div>
+    </section>
+  </main>
+
+  <footer>
+    非公式のファンメイドサイトです。株式会社DDおよび各グループとは関係ありません。<br>
+    楽曲・ジャケット画像等の権利は各権利者に帰属します。試聴はApple Music公式プレーヤーを使用しています。<br>
+    収録曲は配信データに基づくため、CDのみの楽曲などは含まれない場合があります。
+  </footer>
+</div>
+
+<script src="songs.js"></script>
+<script>
+const DATA=window.DD_SONG_DATA, SONGS=DATA.songs;
+const PACKS=[
+ {id:'all',name:'全部入りパック',short:'ALL SONGS',groups:null,c1:'#ff5d8f',c2:'#7c5cff',c3:'#ffc531',note:'収録している全グループの楽曲からランダムに一曲。'},
+ {id:'mesemoa',name:'MeseMoa.',short:'MeseMoa.',groups:['mesemoa','musumen'],c1:'#ff6b6b',c2:'#c92a5e',c3:'#ffd166',note:'むすめん。の楽曲も一緒に入っています。'},
+ {id:'pandadragon',name:'パンダドラゴン',short:'パンダドラゴン',groups:['pandadragon'],c1:'#22b573',c2:'#087f5b',c3:'#ffe066',note:'パンダドラゴンの楽曲だけのパック。'},
+ {id:'relit',name:'ReLIT',short:'ReLIT',groups:['relit'],c1:'#35b6e8',c2:'#3b5bdb',c3:'#ff8fab',note:'ReLITの楽曲だけのパック。'},
+ {id:'wannyan',name:'わんちゃんわんわんねこにゃんにゃん',short:'わんちゃんわんわんねこにゃんにゃん',groups:['wannyan'],c1:'#ff9f1c',c2:'#ff5d8f',c3:'#7ae0d3',note:'わんちゃんわんわんねこにゃんにゃんの楽曲だけのパック。'},
+ {id:'7chronicle',name:'ナナクロニクル',short:'ナナクロニクル',groups:['7chronicle'],c1:'#7c5cff',c2:'#3b2a8f',c3:'#6ee7e0',note:'ナナクロニクルの楽曲だけのパック。'},
+ {id:'ramune',name:'ラムネ商店街',short:'ラムネ商店街',groups:['ramune'],c1:'#2ec4e6',c2:'#277da1',c3:'#ff7aa2',note:'ラムネ商店街の楽曲だけのパック。'},
+ {id:'milky',name:'Milky Monster',short:'Milky Monster',groups:['milky'],c1:'#b197fc',c2:'#7048e8',c3:'#ffd6e8',note:'Milky Monsterの楽曲だけのパック。'},
+ {id:'chocobomb',name:'*ChocoLate Bomb!!',short:'*ChocoLate Bomb!!',groups:['chocobomb'],c1:'#a0522d',c2:'#5c2e1f',c3:'#ffb3c6',note:'*ChocoLate Bomb!!の楽曲だけのパック。'},
+ {id:'musumen',name:'むすめん。',short:'むすめん。',groups:['musumen'],c1:'#f06595',c2:'#862e9c',c3:'#ffe066',note:'むすめん。名義の楽曲だけのパック。'}
+];
+const GROUP_NAMES={mesemoa:'MeseMoa.',pandadragon:'パンダドラゴン',relit:'ReLIT',wannyan:'わんちゃんわんわんねこにゃんにゃん','7chronicle':'ナナクロニクル',ramune:'ラムネ商店街',milky:'Milky Monster',chocobomb:'*ChocoLate Bomb!!',musumen:'むすめん。'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentPack=PACKS[0], currentSong=null, lastSongId=null, angle=0, opening=false;
+
+function poolFor(pack){
+  if(!pack.groups) return SONGS;
+  return SONGS.filter(s=>s.groups.some(g=>pack.groups.includes(g)));
+}
+function setColors(el,p){el.style.setProperty('--c1',p.c1);el.style.setProperty('--c2',p.c2);el.style.setProperty('--c3',p.c3)}
+function show(view){
+  ['home','packs','result','collection'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==view));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function renderPack(){
+  const p=currentPack, n=poolFor(p).length;
+  setColors(document.documentElement,p);
+  $('currentPackName').textContent=p.id==='all'?p.name:p.name+' パック';
+  $('currentPackCount').textContent=n+'曲入り';
+  $('pack3d').innerHTML=`
+    <div class="face front"><div class="seal top"></div><div class="stars"><span>★</span><span>★</span></div>
+      <div class="face-inner"><span class="badge">DD SONG PACK</span><div class="disc"></div>
+      <div class="pack-title ${p.short.length>12?'long':''}">${esc(p.short)}</div>
+      <div class="pack-sub">RANDOM 1 SONG</div></div><div class="seal bottom"></div></div>
+    <div class="face back"><div class="seal top"></div>
+      <div class="face-inner"><span class="badge">ABOUT THIS PACK</span><h3>${esc(p.id==='all'?p.name:p.name+' パック')}</h3>
+      <div class="note"><p>${esc(p.note)}</p><p>収録 ${n}曲<br>1パックにつき1曲、ランダムに出ます。</p></div>
+      <div class="barcode"><i></i></div></div><div class="seal bottom"></div></div>`;
+  angle=0; applyAngle();
+}
+function applyAngle(){$('pack3d').style.transform=`rotateY(${angle}deg)`;
+  $('flipBtn').textContent=((Math.round(angle/180)%2+2)%2)?'表面を見る':'裏面を見る';}
+function selectPack(p){currentPack=p;renderPack();show('home')}
+
+function renderPackGrid(){
+  $('packGrid').innerHTML='';
+  PACKS.forEach(p=>{
+    const b=document.createElement('button');b.className='mini';setColors(b,p);
+    b.innerHTML=`<div class="mini-pack"><div class="mini-disc"></div><b class="${p.short.length>12?'long':''}">${esc(p.short)}</b></div>
+      <div class="name">${esc(p.id==='all'?p.name:p.name+' パック')}</div><div class="num">${poolFor(p).length}曲入り</div>`;
+    b.onclick=()=>selectPack(p);$('packGrid').appendChild(b);
+  });
+}
+/* drag to rotate */
+(()=>{const el=$('pack3d');let down=false,startX=0,startA=0;
+ el.addEventListener('pointerdown',e=>{if(opening)return;down=true;startX=e.clientX;startA=angle;
+   el.style.transition='none';el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!down)return;angle=startA+(e.clientX-startX)*.65;applyAngle()});
+ const end=()=>{if(!down)return;down=false;el.style.transition='';angle=Math.round(angle/180)*180;applyAngle()};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+})();
+$('flipBtn').onclick=()=>{angle+=180;applyAngle()};
+
+function makeConfetti(){
+  const c=$('confetti');c.innerHTML='';
+  const colors=['#ff5d8f','#7c5cff','#35b6e8','#ffc531','#22b573'];
+  for(let i=0;i<34;i++){const s=document.createElement('i');
+    s.style.background=colors[i%colors.length];
+    s.style.setProperty('--x',(Math.random()*360-180)+'px');
+    s.style.setProperty('--y',(Math.random()*-260+40)+'px');
+    s.style.setProperty('--r',(Math.random()*640-320)+'deg');c.appendChild(s)}
+}
+function drawSong(){
+  const pool=poolFor(currentPack);
+  let s;do{s=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&s.id===lastSongId);
+  lastSongId=s.id;return s;
+}
+function openPack(){
+  if(opening)return;opening=true;
+  show('home');angle=Math.round(angle/360)*360;applyAngle();
+  const song=drawSong();currentSong=song;
+  $('revealImg').src=song.artwork;$('revealImg').alt='';
+  $('openBtn').disabled=true;$('openBtn').textContent='開封中…';
+  makeConfetti();
+  setTimeout(()=>$('stage').classList.add('opening'),260);
+  setTimeout(()=>{
+    $('stage').classList.remove('opening');
+    $('openBtn').disabled=false;$('openBtn').textContent='パックを開ける';
+    opening=false;renderResult(song);show('result');
+  },2050);
+}
+function renderResult(song){
+  currentSong=song;
+  const pack=PACKS.find(p=>p.groups&&p.groups.length===1&&p.groups[0]===song.groups[0])||currentPack;
+  setColors(document.documentElement,currentPack.id==='all'?pack:currentPack);
+  $('resultJacket').src=song.artwork;
+  $('resultJacket').onerror=e=>{e.target.onerror=null;e.target.src=song.artworkSmall};
+  $('resultJacket').alt=song.title+' のジャケット';
+  $('resultChip').textContent=song.groups.map(g=>GROUP_NAMES[g]).join(' × ');
+  $('resultTitle').textContent=song.title;
+  $('resultArtist').textContent=song.artist;
+  $('resultYear').textContent=song.year?song.year+'年':'';
+  $('appleLink').href=song.appleUrl;
+  $('player').innerHTML=`<iframe title="Apple Musicで ${esc(song.title)} を試聴" src="${esc(song.embedUrl)}"
+    allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+    sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe>`;
+  updateSaveBtn();
+}
+/* collection */
+const KEY='dd-song-pack-collection-v1';
+function loadCollection(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function saveCollection(a){localStorage.setItem(KEY,JSON.stringify(a));$('collectionCount').textContent=a.length}
+function isSaved(id){return loadCollection().some(x=>x.id===id)}
+function updateSaveBtn(){
+  const on=currentSong&&isSaved(currentSong.id);
+  $('saveBtn').textContent=on?'♥ 保存済み':'♡ 保存する';
+  $('saveBtn').classList.toggle('saved',!!on);
+}
+$('saveBtn').onclick=()=>{
+  if(!currentSong)return;let a=loadCollection();
+  if(a.some(x=>x.id===currentSong.id)) a=a.filter(x=>x.id!==currentSong.id);
+  else a.unshift({id:currentSong.id,savedAt:new Date().toISOString()});
+  saveCollection(a);updateSaveBtn();
+};
+function renderCollection(){
+  const a=loadCollection(),area=$('collectionArea');
+  const items=a.map(x=>({x,song:SONGS.find(s=>s.id===x.id)})).filter(y=>y.song);
+  if(!items.length){area.innerHTML='<div class="empty">まだ保存した曲がありません。<br>パックを開けて、気に入った一曲を保存してみてね。</div>';return}
+  area.innerHTML='<div class="collection-list"></div>';
+  const list=area.firstChild;
+  items.forEach(({x,song})=>{
+    const d=document.createElement('div');d.className='item';
+    const date=new Date(x.savedAt).toLocaleDateString('ja-JP');
+    d.innerHTML=`<img src="${esc(song.artworkSmall)}" alt="">
+      <button class="info"><b>${esc(song.title)}</b><span>${esc(song.artist)} ・ ${date}に保存</span></button>
+      <button class="del" aria-label="コレクションから削除">×</button>`;
+    d.querySelector('.info').onclick=()=>{renderResult(song);show('result')};
+    d.querySelector('.del').onclick=()=>{saveCollection(loadCollection().filter(y=>y.id!==song.id));renderCollection()};
+    list.appendChild(d);
+  });
+}
+$('openBtn').onclick=openPack;
+$('nextBtn').onclick=openPack;
+$('chooseBtn').onclick=()=>show('packs');
+$('resultPacksBtn').onclick=()=>show('packs');
+$('navPacks').onclick=()=>show('packs');
+$('navCollection').onclick=()=>{renderCollection();show('collection')};
+$('logoBtn').onclick=()=>{renderPack();show('home')};
+
+renderPack();renderPackGrid();saveCollection(loadCollection());
+const q=new URLSearchParams(location.search);
+if(q.get('pack')){const p=PACKS.find(x=>x.id===q.get('pack'));if(p){currentPack=p;renderPack()}}
+if(q.get('song')){const s=SONGS.find(x=>x.id===q.get('song'));if(s){renderResult(s);show('result')}}
+if(q.get('view')==='packs')show('packs');
+if(q.get('view')==='collection'){renderCollection();show('collection')}
+window.__DD_TEST__={PACKS,SONGS,poolFor,drawSong,openPack,renderResult,renderCollection,loadCollection,selectPack,show};
+</script>
+</body>
+</html>
